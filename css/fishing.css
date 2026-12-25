@@ -87,11 +87,13 @@
 .catchPop{display:flex;flex-direction:column}
 .catchPop canvas#catchCv{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#0b2c48;border-radius:12px;margin:10px 0}
 /* short screens: action buttons right under the picture, details below */
+@media (max-height:820px){
+ .catchPop .catchInfo{order:5;margin-top:10px}
+ .catchPop .catchBtns{margin-top:4px}
+}
 @media (max-height:600px){
  .catchPop h2{margin:0 0 4px}
  .catchPop canvas#catchCv{max-height:30vh;margin:6px 0}
- .catchPop .catchInfo{order:5;margin-top:10px}
- .catchPop .catchBtns{margin-top:4px}
 }
 .catchPop .catchVal{color:#ffc94a}
 .catchPop .catchWarn{color:#ff8a8a;margin:8px 0}
@@ -104,3 +106,7 @@
 .catchBtns .cAq{background:linear-gradient(#7b5cd6,#5a3fae)}
 .catchBtns button:disabled{background:#3a4b5a;color:#c8d4de;opacity:.7;cursor:not-allowed}
 .catchWhy{margin-top:8px;font-size:14px;color:#ffd6a0}
+
+/* −/+ drag buttons: easy to hit on touch screens */
+#fishCtl .dragStep{min-width:44px;min-height:44px;padding:0 6px;font-size:22px;font-weight:800;line-height:1;border-radius:10px}
+#fishCtl label .dragStep{margin:0 2px}

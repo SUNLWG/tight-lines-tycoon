@@ -1112,9 +1112,11 @@ function update(dt){
 }
 function arrive(){if(P.auto){const it=P.auto;P.auto=null;if(Math.hypot(P.x-it.x,P.y-it.y)<it.r+4){P.dir=it.spot?faceTo(it.spot.wx-P.x,it.spot.wy-P.y):'u';useInter(it)}}}
 function updCam(dt,snap){
+ // on touch screens the joystick and the big prompt cover the bottom: let the camera scroll a bit past the map edge there
+ const botW=document.body.classList.contains('wTouch')?Math.min(170,vh*.25)/z:0;
  const viewW=vw/z,viewH=vh/z,hudW=HUD_H/z;
- let tx=P.x-viewW/2,ty=P.y-TS*.5-(viewH+hudW)/2;
- const maxX=M.w*TS-viewW,maxY=M.h*TS-viewH;
+ let tx=P.x-viewW/2,ty=P.y-TS*.5-(viewH+hudW-botW)/2;
+ const maxX=M.w*TS-viewW,maxY=M.h*TS-viewH+botW;
  tx=maxX<0?maxX/2:cl(tx,0,maxX);ty=maxY+hudW<0?(maxY-hudW)/2:cl(ty,-hudW,maxY);
  if(snap||!cam.init){cam.x=tx;cam.y=ty;cam.init=true}else{const k=1-Math.exp(-dt*7);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
 }

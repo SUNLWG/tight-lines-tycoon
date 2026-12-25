@@ -190,7 +190,7 @@ UI_PANELS.dock={
 };
 
 /* ---------- 🏢 Office (business) & 🐠 Aquarium ---------- */
-function uiBizCosts(){const b=S.biz;return{shop:Math.round(250*Math.pow(1.65,b.shop)),boat:Math.round(4000*Math.pow(1.9,b.boats)),stall:Math.round(800*Math.pow(2.1,b.stall)),aqBuild:b.aqSlots?Math.round(1500*Math.pow(1.8,b.aqSlots/3)):1500,aqUp:AQ_COST[b.aqLvl+1]}}
+function uiBizCosts(){const b=S.biz;return{shop:Math.round(300*Math.pow(1.7,b.shop)),boat:Math.round(4000*Math.pow(1.9,b.boats)),stall:Math.round(800*Math.pow(2.1,b.stall)),aqBuild:b.aqSlots?Math.round(1500*Math.pow(1.8,b.aqSlots/3)):1500,aqUp:AQ_COST[b.aqLvl+1]}}
 function uiAqCard(){const b=S.biz,c=uiBizCosts();
  return`<div class="card"><h4>🐠 Public Aquarium — ${S.aq.length}/${b.aqSlots} fish</h4><div class="d">Visitors pay to see your fish! Rarer fish earn way more. Tanks fit fish up to <b>${uiNum(AQ_LIMIT[b.aqLvl])} lb</b>.<br><b>Earns ${uiRate(S.aq.reduce((a,f)=>a+aqVal(f),0)*repMult())}/s</b></div>
   <div class="row"><span class="price">${fmt(c.aqBuild)}</span>${uiBuyBtn(b.aqSlots?'+3 tank spots':'Build aquarium',c.aqBuild,'data-biz="aq"')}</div>
@@ -207,9 +207,9 @@ UI_PANELS.office={
  html(){const b=S.biz,c=uiBizCosts(),nLoc=Object.keys(S.unlocked).length;const rm=repMult();
   return uiHead(`🏢 Your Fishing Business`,`Money: ${uiMoney()} · Income <b class="good">${uiRate(income())}/s</b> · ⭐ bonus ×${rm.toFixed(2)}`)+
   `<p class="sub">Your businesses earn money all the time — even while you’re away (at half speed, for up to 4 hours). ⭐ Reputation boosts all of it!</p><div class="grid">
-  <div class="card"><h4>🪝 Bait & Tackle Shop — Lv ${b.shop}</h4><div class="d">Sells bait to other anglers. Each level also gives you 5% off bait & lures (up to 50%).<br><b>Earns ${fmt(b.shop?b.shop*1.5*Math.pow(1.18,b.shop)*rm:0)}/s</b></div><div class="row"><span class="price">${fmt(c.shop)}</span>${uiBuyBtn(b.shop?'Upgrade':'Open shop',c.shop,'data-biz="shop"')}</div></div>
-  <div class="card ${S.unlocked.lake?'':'locked'}"><h4>🚤 Charter Fleet — ${b.boats} boat${b.boats===1?'':'s'}</h4><div class="d">Hire captains to guide customers. Each boat earns more for every island you’ve unlocked (${nLoc}).${S.unlocked.lake?'':'<br><b>Unlock 🌲 Big North Lake first.</b>'}<br><b>Earns ${fmt(b.boats*4*nLoc*rm)}/s</b></div><div class="row"><span class="price">${b.boats>=10?'Max fleet':fmt(c.boat)}</span>${!S.unlocked.lake||b.boats>=10?'<button disabled>Hire boat</button>':uiBuyBtn('Hire boat',c.boat,'data-biz="boat"')}</div></div>
-  <div class="card"><h4>🐟 Fish Market Stall — Lv ${b.stall}</h4><div class="d">Sell your catch straight to restaurants. +12% sell price per level.<br><b>Sell prices ×${sellMult().toFixed(2)}</b></div><div class="row"><span class="price">${b.stall>=10?'Max':fmt(c.stall)}</span>${b.stall>=10?'<button disabled>Upgrade</button>':uiBuyBtn('Upgrade',c.stall,'data-biz="stall"')}</div></div>
+  <div class="card"><h4>🪝 Bait & Tackle Shop — Lv ${b.shop}</h4><div class="d">Sells bait to other anglers. Each level also gives you 5% off bait & lures (up to 50%).<br><b>Earns ${fmt(bizShopInc()*rm)}/s</b></div><div class="row"><span class="price">${fmt(c.shop)}</span>${uiBuyBtn(b.shop?'Upgrade':'Open shop',c.shop,'data-biz="shop"')}</div></div>
+  <div class="card ${S.unlocked.lake?'':'locked'}"><h4>🚤 Charter Fleet — ${b.boats} boat${b.boats===1?'':'s'}</h4><div class="d">Hire captains to guide customers. Each boat earns more for every island you’ve unlocked (${nLoc}).${S.unlocked.lake?'':'<br><b>Unlock 🌲 Big North Lake first.</b>'}<br><b>Earns ${fmt(bizBoatInc()*rm)}/s</b></div><div class="row"><span class="price">${b.boats>=10?'Max fleet':fmt(c.boat)}</span>${!S.unlocked.lake||b.boats>=10?'<button disabled>Hire boat</button>':uiBuyBtn('Hire boat',c.boat,'data-biz="boat"')}</div></div>
+  <div class="card"><h4>🐟 Fish Market Stall — Lv ${b.stall}</h4><div class="d">Sell your catch straight to restaurants. +15% sell price per level.<br><b>Sell prices ×${sellMult().toFixed(2)}</b></div><div class="row"><span class="price">${b.stall>=10?'Max':fmt(c.stall)}</span>${b.stall>=10?'<button disabled>Upgrade</button>':uiBuyBtn('Upgrade',c.stall,'data-biz="stall"')}</div></div>
   ${uiAqCard()}</div>
   <h3>📊 Your stats</h3><div class="statGrid"><div><b>${fmt(S.earned)}</b><small>total earned</small></div><div><b>${uiNum(S.catches)}</b><small>fish caught</small></div><div><b>${uiNum(S.releases)}</b><small>released</small></div><div><b>${uiNum(S.lost)}</b><small>got away</small></div><div><b>${Object.keys(S.dex).length}/${SPECIES.length}</b><small>species</small></div><div><b>${S.tourWins}</b><small>tournaments won</small></div><div><b>${Object.keys(S.records).length}</b><small>world records</small></div></div>`},
  wire:uiWireBiz
@@ -248,13 +248,13 @@ function drawAq(t,dt){const c=$('aqCv');if(!c)return;uiAqSync();const x=c.getCon
 /* ---------- 🏆 Tournament Board ---------- */
 const TOURS=[
  {id:'gill',name:'Panfish Bash',loc:'pond',sp:['bluegill','crappie'],n:8,fee:0,prizes:[300,150,75],rep:[4,2,1],hr:7,d:'Heaviest 8 bluegill or crappie wins. A great first tournament!'},
- {id:'bass',name:'Farm Pond Bass Classic',loc:'pond',sp:['lmb'],n:5,fee:100,prizes:[2000,900,400],rep:[12,6,3],hr:5.5,d:'Heaviest 5 largemouth bass. Starts at dawn — topwater time!'},
- {id:'trout',name:'Trout Stream Derby',loc:'river',sp:['rainbow','brown','brook','cutthroat','golden'],n:3,fee:300,prizes:[5000,2200,900],rep:[18,9,4],hr:6,d:'Heaviest 3 trout of any kind.'},
- {id:'eye',name:'Walleye Night Bite',loc:'lake',sp:['walleye'],n:5,fee:1000,prizes:[14000,6000,2500],rep:[30,15,6],hr:19.5,d:'Starts at dusk. Heaviest 5 walleye.'},
- {id:'red',name:'Redfish Rodeo',loc:'pier',sp:['redfish'],n:2,fee:3000,prizes:[40000,18000,7000],rep:[50,25,10],hr:7,d:'Best 2 redfish. Big “bull reds” win this.'},
- {id:'tarpon',name:'Silver King Classic',loc:'flats',sp:['tarpon'],n:1,fee:10000,prizes:[140000,60000,25000],rep:[90,45,20],hr:18,d:'Single heaviest tarpon takes it all.'},
- {id:'bill',name:'Billfish Bonanza',loc:'off',sp:['sailfish','marlin'],n:3,fee:30000,prizes:[450000,180000,70000],rep:[160,80,35],hr:8,d:'Heaviest 3 sailfish or blue marlin.'},
- {id:'tuna',name:'Giant Bluefin Showdown',loc:'deep',sp:['bluefin'],n:1,fee:100000,prizes:[1600000,650000,260000],rep:[300,150,60],hr:5.5,d:'One fish. The biggest bluefin wins.'}
+ {id:'bass',name:'Farm Pond Bass Classic',loc:'pond',sp:['lmb'],n:5,fee:100,prizes:[600,300,150],rep:[12,6,3],hr:5.5,d:'Heaviest 5 largemouth bass. Starts at dawn — topwater time!'},
+ {id:'trout',name:'Trout Stream Derby',loc:'river',sp:['rainbow','brown','brook','cutthroat','golden'],n:3,fee:300,prizes:[1800,800,400],rep:[18,9,4],hr:6,d:'Heaviest 3 trout of any kind.'},
+ {id:'eye',name:'Walleye Night Bite',loc:'lake',sp:['walleye'],n:5,fee:1000,prizes:[6000,2800,1300],rep:[30,15,6],hr:19.5,d:'Starts at dusk. Heaviest 5 walleye.'},
+ {id:'red',name:'Redfish Rodeo',loc:'pier',sp:['redfish'],n:2,fee:3000,prizes:[18000,8000,4000],rep:[50,25,10],hr:7,d:'Best 2 redfish. Big “bull reds” win this.'},
+ {id:'tarpon',name:'Silver King Classic',loc:'flats',sp:['tarpon'],n:1,fee:10000,prizes:[60000,28000,13000],rep:[90,45,20],hr:18,d:'Single heaviest tarpon takes it all.'},
+ {id:'bill',name:'Billfish Bonanza',loc:'off',sp:['sailfish','marlin'],n:2,fee:30000,prizes:[180000,80000,40000],rep:[160,80,35],hr:8,d:'Heaviest 2 sailfish or blue marlin. A marlin almost always wins it!'},
+ {id:'tuna',name:'Giant Bluefin Showdown',loc:'deep',sp:['bluefin'],n:1,fee:100000,prizes:[600000,260000,130000],rep:[300,150,60],hr:5.5,d:'One fish. The biggest bluefin wins.'}
 ];
 const RIVALS=['Bucky Shoals','Captain Lou','Reel Rita','Hank Hooks','Minnow Mike','Skeeter Jones','Big Bass Betty','Tackle Tina','Old Salt Sam','Lefty Lures','Gill Gordon','Marlin Mae'];
 /* the fishing spot on the tournament island with the best bite bonus for the target fish */
@@ -265,18 +265,22 @@ UI_PANELS.board={
   (S.tour?`<div class="card eq live"><h4>🏆 In progress: ${esc(S.tour.name)} — ${LOC[S.tour.loc].icon} ${esc(LOC[S.tour.loc].name)}</h4><div class="row"><span data-live="tour">${uiTourStatus()}</span><button class="buy" id="tGo">🎣 Go fish!</button></div></div>`:'')+
   `<div class="grid">${TOURS.map(t=>{const un=S.unlocked[t.loc],hs=uiHotSpot(t);
    return`<div class="card ${un?'':'locked'}"><h4>${LOC[t.loc].icon} ${esc(t.name)}</h4><div class="d">${esc(t.d)}<br>🎯 Target: ${t.sp.map(id=>S.dex[id]?SP[id].n:'???').join(', ')} · Bag: ${t.n}<br><b>🥇 ${fmt(t.prizes[0])}</b> · 🥈 ${fmt(t.prizes[1])} · 🥉 ${fmt(t.prizes[2])}${hs&&un?`<br>🔥 Hot spot: ${hs.ic} ${esc(hs.name)}`:''}${t.loc!==S.loc&&un?`<br><small>⛵ You’ll sail to ${esc(LOC[t.loc].name)} first.</small>`:''}</div>
-   <div class="row"><span class="price">Entry ${t.fee?fmt(t.fee):'FREE'}</span>${un?(S.tour?'<button class="gold" disabled>Enter</button>':uiBuyBtn('Enter',t.fee,`data-t="${t.id}"`,'gold')):`<span class="pill">🔒 Unlock ${esc(LOC[t.loc].name)}</span>`}</div></div>`}).join('')}</div>`},
+   <div class="row"><span class="price">Entry ${t.fee?fmt(t.fee):'FREE'}</span>${un?(uiTourWait(t)>0?`<button class="gold" disabled>Next in ${uiMMSS(uiTourWait(t)/1000)}</button>`:S.tour?'<button class="gold" disabled>Enter</button>':uiBuyBtn('Enter',t.fee,`data-t="${t.id}"`,'gold')):`<span class="pill">🔒 Unlock ${esc(LOC[t.loc].name)}</span>`}</div></div>`}).join('')}</div>`},
  wire(el){
   if($('tGo'))$('tGo').onclick=()=>{const T=S.tour;if(T&&T.loc!==S.loc)uiTravel(T.loc);else{closeModal();const t=T&&TOURS.find(x=>x.id===T.id),hs=t&&uiHotSpot(t);if(hs)notify('🔥 Hot spot: '+hs.ic+' '+hs.name,'#ffd84a')}};
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>uiEnterTour(TOURS.find(x=>x.id===b.dataset.t)));
  }
 };
+const TOUR_COOLDOWN=10*60*1000;
+function uiTourWait(t){const n=(S.tourNext||{})[t.id]||0;return Math.max(0,n-Date.now())}
 async function uiEnterTour(t){
  if(!t||S.tour||!S.unlocked[t.loc])return;
+ if(uiTourWait(t)>0){notify('The '+t.name+' is being set up again — come back in '+uiMMSS(uiTourWait(t)/1000)+'.','#ffd27d');return}
  if(S.money<t.fee){notify('Not enough money for the entry fee!','#ffb3b3');return}
  if(t.loc!==S.loc){let ok;try{ok=await uiTravel(t.loc)}catch(e){ok=false}if(ok===false||S.loc!==t.loc)return}
  if(S.tour||S.money<t.fee)return;
  S.money-=t.fee;
+ S.tourNext=S.tourNext||{};S.tourNext[t.id]=Date.now()+180000+TOUR_COOLDOWN;
  S.tour={id:t.id,name:t.name,loc:t.loc,sp:t.sp,n:t.n,bag:[],end:Date.now()+180000};
  const day0=Math.floor(S.time/1440);S.time=day0*1440+t.hr*60+(hour()>t.hr?1440:0);const day=Math.floor(S.time/1440)+1;if(day!==S.day){S.day=day;S.daySp={}}
  if(typeof resetDecor==='function')try{resetDecor()}catch(e){}
@@ -291,7 +295,8 @@ function tourAdd(s,w){const T=S.tour;if(!T)return;T.bag.push(w);T.bag.sort((a,b)
 function tourEnd(){const T=S.tour;if(!T)return;const def=TOURS.find(x=>x.id===T.id);S.tour=null;if(!def)return;
  if(typeof F!=='undefined'&&F.st==='fight'){F.st='idle';F.fight=null;F.reeling=false;if(typeof setAct==='function')setAct();notify('Time’s up! The fish on your line doesn’t count.','#ffd27d')}
  const mine=T.bag.reduce((a,b)=>a+b,0);
- const rivals=[...RIVALS].sort(()=>Math.random()-.5).slice(0,6).map(name=>{const skill=rnd(.55,1.15);let tot=0;const cnt=Math.random()<.15?Math.floor(def.n*rnd(.3,.8)):def.n;for(let i=0;i<cnt;i++){const s=SP[pick(def.sp)];tot+=s.min+(s.max-s.min)*Math.pow(Math.random(),2.4)*skill}return{name,w:Math.round(tot*16)/16}});
+ const pickW=()=>{const ws=def.sp.map(id=>RW[SP[id].r]);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SP[def.sp[i]]}return SP[def.sp[0]]};
+ const rivals=[...RIVALS].sort(()=>Math.random()-.5).slice(0,6).map(name=>{const skill=rnd(.55,1.15);const cnt=Math.random()<.15?Math.floor(def.n*rnd(.3,.8)):def.n+2;const ws=[];for(let i=0;i<cnt;i++){const s=pickW();ws.push(s.min+(s.max-s.min)*Math.pow(Math.random(),2.4)*skill)}ws.sort((a,b)=>b-a);const tot=ws.slice(0,def.n).reduce((a,b)=>a+b,0);return{name,w:Math.round(tot*16)/16}});
  const all=[...rivals,{name:'YOU',w:mine,me:1}].sort((a,b)=>b.w-a.w);const place=all.findIndex(x=>x.me)+1;
  const prize=place<=3&&mine>0?def.prizes[place-1]:0;const rep=place<=3&&mine>0?def.rep[place-1]:0;
  addMoney(prize);S.rep+=rep;if(place===1&&mine>0)S.tourWins++;checkAch();updTop();
@@ -436,7 +441,10 @@ function uiBoot(){
  const menu=document.querySelector('#hud .menu');
  if(menu&&!$('btnMenu')){const m=document.createElement('button');m.id='btnMenu';m.title='Menu';m.setAttribute('aria-label','Menu');m.textContent='☰';menu.parentNode.insertBefore(m,menu);m.onclick=e=>{e.stopPropagation();uiMenu()}}
  if(menu)menu.addEventListener('click',()=>uiMenu(false));
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('#hud'))uiMenu(false)});
+ // a tap outside the open ☰ menu only closes it (capture phase, so the tap never reaches the game)
+ document.addEventListener('pointerdown',e=>{if(e.target.closest('#hud'))return;if($('hud').classList.contains('menuOpen')){uiMenu(false);e.stopPropagation();e.preventDefault()}},true);
+ // don't leave keyboard focus on HUD buttons (Enter would press them again)
+ $('hud').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0)});
  $('btnDex').onclick=()=>openPanel('dex');
  $('btnGoals').onclick=()=>openPanel('goals');
  $('btnHelp').onclick=showHelp;
@@ -460,9 +468,13 @@ function uiBoot(){
  setInterval(checkAch,3000);setTimeout(checkAch,1500);
  updTop();
  // first run → help; returning player → "welcome back" offline earnings
- const away=Math.min(Date.now()-(S.last||Date.now()),4*3600*1000)/1000;const earn=income()*away*.5;
- if(!S.seenHelp)showHelp();
- else if(earn>=1&&away>=60){addMoney(earn);updTop();const h=Math.floor(away/3600),m=Math.floor(away%3600/60);
-  openModal(`<h2>👋 Welcome back!</h2><p>You were away for <b>${h?h+' h ':''}${m} min</b>. Your fishing business kept running at half speed and earned:</p><p class="bigMoney">+${fmt(earn)}</p><div class="btns"><button class="buy big" id="mClose">Let’s fish! 🎣</button></div>`);
-  $('mClose').onclick=closeModal;SFX.buy()}
+ if(!S.seenHelp){showHelp();S.last=Date.now()}
+ else uiAwayPay();
+}
+/* pay business income for time away (closed tab or hidden tab), half speed, up to 4 hours */
+function uiAwayPay(){
+ const away=Math.min(Date.now()-(S.last||Date.now()),4*3600*1000)/1000;const earn=income()*away*.5;S.last=Date.now();
+ if(earn>=1&&away>=60){addMoney(earn);updTop();const h=Math.floor(away/3600),m=Math.floor(away%3600/60);
+  uiWhenFree(()=>{openModal(`<h2>👋 Welcome back!</h2><p>You were away for <b>${h?h+' h ':''}${m} min</b>. Your fishing business kept running at half speed and earned:</p><p class="bigMoney">+${fmt(earn)}</p><div class="btns"><button class="buy big" id="mClose">Let’s fish! 🎣</button></div>`);
+  $('mClose').onclick=closeModal;SFX.buy()})}
 }

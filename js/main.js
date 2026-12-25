@@ -5,7 +5,7 @@ const APP={mode:'world'};
 let lastT=performance.now(),tacc=0,isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 function enterFishing(spotId){
  if(APP.mode==='fish')return;
- F.spot=SPOT[spotId]||null;F.st='idle';F.fight=null;F.reeling=false;
+ F.spot=SPOT[spotId]||null;fishKeysDown.clear();F.st='idle';F.fight=null;F.reeling=false;
  APP.mode='fish';document.body.classList.add('fishing');$('fishView').classList.remove('hidden');
  resetDecor();fishResize();renderLureSel();setAct();
  msg((F.spot?F.spot.ic+' '+F.spot.name:LOC[S.loc].name),'#fff',2.2);

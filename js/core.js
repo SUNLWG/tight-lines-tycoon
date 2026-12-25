@@ -14,26 +14,30 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 const KEY='tightLinesTycoon.v1';
 function fresh(){return{money:60,rep:0,earned:0,gear:{rod:'r1',reel:'e1',line:'l1'},owned:{r1:1,e1:1,l1:1},extras:{},lures:{worm:20,spinner:1},lure:'worm',drag:30,leader:false,loc:'pond',unlocked:{pond:1},dex:{},aq:[],biz:{shop:0,boats:0,stall:0,aqSlots:0,aqLvl:0},ach:{},releases:0,catches:0,lost:0,time:360,day:1,weather:'sun',wxNext:600,daySp:{},records:{},last:Date.now(),sound:true,seenHelp:false,tour:null,tourWins:0,digT:0,cooler:[],coolerLvl:0,outfit:'flannel',outfits:{flannel:1},lucky:0,quizStreak:0,quizRight:0,quizSeen:[]}}
 let S=fresh();
-try{const raw=localStorage.getItem(KEY);if(raw){S=Object.assign(fresh(),JSON.parse(raw));S.tour=null}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){S=Object.assign(fresh(),JSON.parse(raw));if(S.tour&&!(S.tour.end>0&&Array.isArray(S.tour.bag)))S.tour=null}}catch(e){}
 // migrate older saves
 if(S.extras.cooler){S.extras.ice=1;delete S.extras.cooler}
 if(!OUTFIT[S.outfit])S.outfit='flannel';
 const coolerCap=()=>COOLERS[Math.min(S.coolerLvl,COOLERS.length-1)].cap;
 const outfit=()=>OUTFIT[S.outfit]||OUTFITS[0];
-function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(!document.hidden)S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 setInterval(save,5000);addEventListener('beforeunload',save);
-addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+// while the tab is hidden the game loop stops; pay that time like offline time when the player comes back
+addEventListener('visibilitychange',()=>{if(document.hidden){S.last=Date.now();save()}else if(typeof uiAwayPay==='function')uiAwayPay()});
 
 const gear=k=>GEAR[S.gear[k]];
 const leaderOn=()=>!!(S.extras.leader&&S.leader);
 function lineCap(){const r=gear('reel'),l=gear('line');return Math.round(r.cap*(l.type==='braid'?1.7:1)*clamp(Math.sqrt(20/l.test),.55,1.6))}
 function dragLb(){return Math.min(S.drag/100*gear('line').test,gear('reel').drag)}
 function discount(){return Math.min(.5,S.biz.shop*.05)}
-function sellMult(){return(1+.12*S.biz.stall)*(S.extras.ice?1.15:1)}
+function sellMult(){return(1+.15*S.biz.stall)*(S.extras.ice?1.15:1)}
 function repMult(){return 1+S.rep/400}
 const AQ_LIMIT=[15,80,400,2500];const AQ_COST=[0,6000,45000,300000];
-function aqVal(f){const s=SP[f.id];return .15*Math.pow(s.r,2.2)*(1+Math.log10(1+f.w))}
-function income(){const b=S.biz;const shop=b.shop?b.shop*1.5*Math.pow(1.18,b.shop):0;const boats=b.boats*4*Object.keys(S.unlocked).length;const aq=S.aq.reduce((a,f)=>a+aqVal(f),0);return(shop+boats+aq)*repMult()}
+/* aquarium income per second: rarer, bigger fish from farther islands draw more visitors */
+function aqVal(f){const s=SP[f.id];const tier=LOCS.findIndex(l=>l.id===s.loc)+1;return .15*Math.pow(s.r,2.2)*(1+Math.log10(1+f.w))*tier/4}
+function bizShopInc(){const l=S.biz.shop;return l?l*Math.pow(1.15,l):0}
+function bizBoatInc(){return S.biz.boats*3*Object.keys(S.unlocked).length}
+function income(){const b=S.biz;const shop=bizShopInc();const boats=bizBoatInc();const aq=S.aq.reduce((a,f)=>a+aqVal(f),0);return(shop+boats+aq)*repMult()}
 function addMoney(v){S.money+=v;if(v>0)S.earned+=v}
 
 /* ================= time & weather ================= */

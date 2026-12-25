@@ -89,7 +89,7 @@ const Trivia=(()=>{
  ['shark-skeleton','bio',1,'What is a shark’s skeleton made of?',
   ['Cartilage, like your nose and ears','Solid bone','Shell','Wood-like fiber'],
   'Cartilage is lighter and more bendy than bone. Sharks and rays are called “cartilaginous fish.”'],
- ['shark-liver','bio',3,'Sharks don’t have a swim bladder. What helps them from sinking?',
+ ['shark-liver','bio',3,'Sharks don’t have a swim bladder. What keeps them from sinking?',
   ['A big, oily liver','Air pockets in their fins','Thick heavy scales','Swallowed sand'],
   'Oil is lighter than water, so a shark’s huge oily liver gives it lift. Many sharks also use their fins like airplane wings as they swim.'],
  ['shark-teeth','bio',1,'What happens when a shark loses a tooth?',
@@ -627,9 +627,9 @@ const Trivia=(()=>{
  ['rec-brook','records',3,'The brook trout world record has stood since 1915! Where was it caught?',
   ['Nipigon River, Ontario','Yellowstone River, Montana','Lake Tahoe, California','Hudson River, New York'],
   'The 14 lb 8 oz brookie is one of the oldest records in fishing.','brook'],
- ['rec-smallie','records',2,'The smallmouth bass world record (10 lb 14 oz) came from Dale Hollow Lake in which state?',
-  ['Tennessee','Florida','Maine','Michigan'],
-  'It was caught in 1955. Dale Hollow sits right on the Tennessee–Kentucky border.','smallie'],
+ ['rec-smallie','records',2,'The smallmouth bass world record (11 lb 15 oz, caught in 1955) came from Dale Hollow Lake. Where is that lake?',
+  ['On the Kentucky–Tennessee border','Florida','Maine','Michigan'],
+  'David Hayes caught it in 1955. The record was taken away in 1996, then given back in 2005 after the claim against it was shown to be false. Dale Hollow straddles the Kentucky–Tennessee line.','smallie'],
  ['rec-tarpon','records',3,'The 286 lb 9 oz tarpon world record was caught off Guinea-Bissau. Which continent is that on?',
   ['Africa','South America','Asia','Australia'],
   'West Africa grows some of the biggest tarpon on Earth. Tarpon live on both sides of the Atlantic.','tarpon'],
@@ -686,6 +686,7 @@ const Trivia=(()=>{
 
  function ensureState(){
   if(!Array.isArray(S.quizSeen))S.quizSeen=[];
+  if(!Array.isArray(S.quizPaid))S.quizPaid=[];
   if(typeof S.quizStreak!=='number')S.quizStreak=0;
   if(typeof S.quizRight!=='number')S.quizRight=0;
   if(typeof S.lucky!=='number')S.lucky=0;
@@ -707,7 +708,7 @@ const Trivia=(()=>{
   }
   if(cur&&fresh.length>1)fresh=fresh.filter(x=>x!==cur.q); // never the same one twice in a row
   const q=fresh[Math.floor(Math.random()*fresh.length)];
-  cur={q,order:shuffle([0,1,2,3]),picked:-1,wrapped};
+  cur={q,order:shuffle([0,1,2,3]),picked:-1,wrapped,shownAt:performance.now()};
  }
 
  /* ---------------- styles (injected once) ---------------- */
@@ -803,7 +804,7 @@ const Trivia=(()=>{
   return `<span class="tv-chip hot" id="tvStreak">🔥 Streak ${S.quizStreak}</span>`+
    `<span class="tv-chip luck" id="tvLucky">🍀 Lucky ${S.lucky>0?mmss(S.lucky):'—'}</span>`+
    `<span class="tv-chip">✅ ${S.quizRight} right</span>`+
-   `<span class="tv-chip">💰 ${fmt(reward())} per right answer</span>`;
+   `<span class="tv-chip">💰 ${fmt(reward())} per new question you get right</span>`;
  }
  function streakHtml(){
   const n=S.quizStreak%5,left=5-n,b=LURE[BEST_BAIT[S.loc]]||LURE.worm;
@@ -824,7 +825,7 @@ const Trivia=(()=>{
    fb=`<div class="tv-fb ${right?'ok':'bad'}" role="status"><h3>${right?'✅ Correct!':'❌ Not quite!'}</h3>`+
     (right?'':`<p>The answer is <b>${esc(q.choices[q.answer])}</b>.</p>`)+
     `<p>${esc(q.ex)}</p>`+
-    (right?`<div class="tv-gain"><span>+${fmt(cur.gain)}</span><span>🍀 +45s Lucky</span><span>🔥 ${S.quizStreak} in a row</span></div>`:'')+
+    (right?`<div class="tv-gain"><span>${cur.gain?'+'+fmt(cur.gain):'💰 already paid for this one'}</span><span>🍀 +45s Lucky</span><span>🔥 ${S.quizStreak} in a row</span></div>`:'')+
     (cur.bonus?`<div class="tv-bonus">🎁 ${S.quizStreak} in a row! Free pack: ${cur.bonus}</div>`:'')+
     `</div>`;
   }
@@ -857,6 +858,7 @@ const Trivia=(()=>{
  /* ---------------- actions ---------------- */
  function answer(i){
   if(!cur||cur.picked>=0)return;
+  if(performance.now()-(cur.shownAt||0)<600)return; // no instant guessing
   ensureState();
   const q=cur.q;cur.picked=i;
   const right=cur.order[i]===q.answer;
@@ -864,7 +866,7 @@ const Trivia=(()=>{
   S.quizAnswered++;
   cur.gain=0;cur.bonus='';
   if(right){
-   cur.gain=reward();addMoney(cur.gain);
+   if(!S.quizPaid.includes(q.id)){S.quizPaid.push(q.id);cur.gain=reward();addMoney(cur.gain)}
    S.lucky=Math.min(300,S.lucky+45);
    S.quizRight++;S.quizStreak++;S.quizBest=Math.max(S.quizBest,S.quizStreak);
    if(S.quizStreak%5===0){
@@ -896,7 +898,7 @@ const Trivia=(()=>{
   const k=e.key;
   if(cur&&cur.picked<0){
    let i='1234'.indexOf(k);if(i<0)i='abcd'.indexOf(k.toLowerCase());
-   if(i>=0&&k.length===1){e.preventDefault();e.stopPropagation();answer(i);return}
+   if(i>=0&&k.length===1){e.preventDefault();e.stopPropagation();if(e.repeat||performance.now()-(cur.shownAt||0)<600)return;answer(i);return}
   }else if(k==='Enter'||k===' '||k==='n'||k==='N'){
    const ae=document.activeElement;if(ae&&ae.tagName==='BUTTON'&&$('tvRoot').contains(ae))return; // a focused button handles Enter/Space itself
    e.preventDefault();e.stopPropagation();next();return;

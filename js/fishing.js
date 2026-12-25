@@ -133,7 +133,7 @@ function showCatch(s,w,o){
  const[g,gc]=grade(s,w),val=fishValue(s,w),rep=relRep(s,w);
  const lim=AQ_LIMIT[S.biz.aqLvl];const aqOk=S.biz.aqSlots>S.aq.length&&w<=lim&&!s.prot;
  const aqWhy=s.prot?'Protected fish can’t go in a tank':!S.biz.aqSlots?'Build an aquarium tank at the 🏢 Office on Farm Pond first':S.aq.length>=S.biz.aqSlots?'Your aquarium is full':w>lim?'Too big for your tanks (max '+lim+' lb)':'';
- const cap=coolerCap(),inCooler=S.cooler.length,full=inCooler>=cap;const keepOk=!full&&!s.prot;
+ const cap=coolerCap(),inCooler=S.cooler.length,full=inCooler>=cap;const keepOk=!full&&!s.prot&&!s.cr;
  const keepWhy=s.prot?'Protected species — it must be released.':full?'Cooler full ('+inCooler+'/'+cap+') — sell at the 🐟 Fish Market or get a bigger cooler in the 🛒 Tackle Shop.':'';
  const pct=s.rec<9000?Math.round(w/s.rec*100):null;
  let tags='';if(o.record)tags+='<div class="pill r5" style="font-size:16px">🏆 NEW WORLD RECORD! +$10,000 and +100 ⭐</div> ';if(o.first)tags+='<span class="pill r3">🆕 New species!</span> ';if(o.pb&&!o.first)tags+='<span class="pill r2">📈 Personal best!</span> ';
@@ -147,12 +147,12 @@ function showCatch(s,w,o){
  <tr><td>World record</td><td>${esc(s.recT)}${pct?' · yours is '+pct+'%':''}</td></tr></table>
  <p class="fact">💡 ${esc(s.fact)}</p>
  </div>
- ${s.prot?'<p class="catchWarn"><b>🛡️ Protected species — it must be released.</b></p>':''}
+ ${s.prot?'<p class="catchWarn"><b>🛡️ Protected species — it must be released.</b></p>':''}${s.cr?'<p class="catchWarn"><b>📸 Catch-and-release fish</b> — real anglers release these (it’s the law in many places), so they can’t be sold. A sponsor pays you for the release photo instead!</p>':''}
  <div class="catchBtns" id="catchBtns">
-  <button class="cKeep" id="cKeep" ${keepOk?'':'disabled'}>🧊 Keep in cooler<small>${keepOk?'worth '+fmt(val)+' · cooler '+inCooler+'/'+cap:s.prot?'not allowed':'cooler full'}</small></button>
-  <button class="cRel" id="cRel">🌊 Release<small>+${rep} ⭐ reputation</small></button>
+  ${s.cr?`<button class="cKeep" id="cPhoto">📸 Photo &amp; release<small>+${fmt(val)} sponsor bonus · +${rep} ⭐</small></button>`:`<button class="cKeep" id="cKeep" ${keepOk?'':'disabled'}>🧊 Keep in cooler<small>${keepOk?'worth '+fmt(val)+' · cooler '+inCooler+'/'+cap:s.prot?'not allowed':'cooler full'}</small></button>
+  <button class="cRel" id="cRel">🌊 Release<small>+${rep} ⭐ reputation</small></button>`}
   <button class="cAq" id="cAq" ${aqOk?'':'disabled'} title="${esc(aqWhy)}">🐠 Aquarium<small>${aqOk?'+$'+aqVal({id:s.id,w}).toFixed(1)+'/s income':'not available'}</small></button>
- </div>${keepWhy&&!s.prot?'<div class="catchWhy">🧊 '+keepWhy+'</div>':''}${aqOk||s.prot?'':'<div class="catchWhy">🐠 '+esc(aqWhy)+'</div>'}</div>`);
+ </div>${keepWhy&&!s.prot&&!s.cr?'<div class="catchWhy">🧊 '+keepWhy+'</div>':''}${aqOk||s.prot?'':'<div class="catchWhy">🐠 '+esc(aqWhy)+'</div>'}</div>`);
  const c=$('catchCv'),x=c.getContext('2d');const len=s.look.shape==='bill'||s.look.shape==='sail'||s.look.shape==='sword'?300:330;
  const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#1b5b86');gr.addColorStop(1,'#0b2c48');x.fillStyle=gr;x.fillRect(0,0,460,200);
  drawFish(x,s,215,100,len,1,1,false);
@@ -161,11 +161,11 @@ function showCatch(s,w,o){
  const finish=(kind,auto)=>{if(decided)return;decided=true;F.pendCatch=null;
   if(kind==='keep'){S.cooler.push({id:s.id,w});msg('Into the cooler 🧊 ('+S.cooler.length+'/'+cap+')','#9fe7ff');SFX.plop();if(S.cooler.length>=cap)msg('Cooler full! Sell your catch at the 🐟 Fish Market','#ffd27d',3.5)}
   else if(kind==='aq'){S.aq.push({id:s.id,w});msg('Added to your aquarium 🐠','#9fe7ff')}
-  else{S.rep+=rep;S.releases++;S.dex[s.id].rel++;msg('Released! +'+rep+' ⭐ 🌊','#9fe7ff');splash(targetXY(4).x,targetXY(4).y,10)}
+  else{S.rep+=rep;S.releases++;S.dex[s.id].rel++;if(kind==='photo'){addMoney(val);SFX.buy();msg('📸 Snap! +'+fmt(val)+' sponsor bonus · +'+rep+' ⭐','#9fe7ff')}else msg('Released! +'+rep+' ⭐ 🌊','#9fe7ff');splash(targetXY(4).x,targetXY(4).y,10)}
   checkAch();if(!auto)closeModal();F.st='idle';setAct();renderLureSel();updTop()};
- F.pendCatch=()=>finish(keepOk?'keep':'rel',true);
- $('cKeep').onclick=()=>{if(keepOk)finish('keep')};
- $('cRel').onclick=()=>finish('rel');
+ F.pendCatch=()=>finish(s.cr?'photo':keepOk?'keep':'rel',true);
+ if(s.cr)$('cPhoto').onclick=()=>finish('photo');
+ else{$('cKeep').onclick=()=>{if(keepOk)finish('keep')};$('cRel').onclick=()=>finish('rel')}
  $('cAq').onclick=()=>{if(aqOk)finish('aq')};
 }
 
@@ -456,9 +456,12 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 // capture phase: we must see whether a pop-up was open BEFORE another handler closes it with Esc
 addEventListener('keydown',e=>{if(!fishActive()||!$('modal').classList.contains('hidden'))return;
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)press()}
- else if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();S.drag=clamp(S.drag+(e.code==='ArrowUp'?5:-5),5,100);$('drag').value=S.drag;updDrag()}
+ else if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();if(e.repeat&&!fishKeysDown.has(e.code))return; // a key still held from walking must not change the drag
+  if(!e.repeat)fishKeysDown.add(e.code);S.drag=clamp(S.drag+(e.code==='ArrowUp'?5:-5),5,100);$('drag').value=S.drag;updDrag()}
+ else if(e.key==='Enter'){e.preventDefault()}
  else if(e.key==='Escape'){e.preventDefault();if(F.st==='fight')msg('You can’t leave — you have a fish on!','#ffb3b3');else exitFishing()}},true);
-addEventListener('keyup',e=>{if(e.code==='Space'&&fishActive()){e.preventDefault();release()}});
+const fishKeysDown=new Set();
+addEventListener('keyup',e=>{fishKeysDown.delete(e.code);if(e.code==='Space'&&fishActive()){e.preventDefault();release()}});
 addEventListener('blur',()=>{F.reeling=false;if(F.st==='charge')releaseCast()});
 function setAct(){const b=act;b.classList.remove('hook','reel');
  if(F.st==='idle'){b.textContent='🎣 HOLD TO CAST'}else if(F.st==='charge'){b.textContent='🎯 Let go to cast!'}else if(F.st==='cast'){b.textContent='…'}
@@ -505,6 +508,7 @@ function fishResize(){
  for(const d of decor){if(d.y<HZ+90||d.y>H-30)d.y=rnd(HZ+90,Math.max(HZ+100,H-30));if(d.x>W+60)d.x=rnd(300,W)}
 }
 function fishInit(){
+ for(const[id,d]of[['dragDn',-5],['dragUp',5]]){const b=$(id);if(!b)continue;b.addEventListener('click',e=>{e.preventDefault();S.drag=clamp(S.drag+d,5,100);$('drag').value=S.drag;updDrag();b.blur()})}
  const re=()=>{if(fishActive())fishResize()};
  addEventListener('resize',re);addEventListener('orientationchange',()=>setTimeout(re,250));
  if(window.ResizeObserver)new ResizeObserver(re).observe($('fishCtl'));
@@ -525,6 +529,8 @@ function fishUpdate(dt){
  if(fishEntered){fishEntered=false;if(F.spot&&F.spot.d)msg(F.spot.d,'#cfe6f5',4.5)} // just walked up to this spot
  // catch pop-up closed without a choice (or replaced by another pop-up) → default choice
  if(F.st==='result'&&F.pendCatch&&($('modal').classList.contains('hidden')||!$('catchBtns')))F.pendCatch();
+ // any pop-up (help, weigh-in, panels) pauses the line so a fish can't be lost while you can't reel
+ if(!$('modal').classList.contains('hidden')&&['charge','cast','wait','fight'].includes(F.st)){F.reeling=false;msgs=msgs.filter(m=>(m.t-=dt)>0);return}
  if(F.st==='charge'){F.power+=F.pdir*dt*.9;if(F.power>=1){F.power=1;F.pdir=-1}if(F.power<=0){F.power=0;F.pdir=1}}
  else if(F.st==='cast'){F.castT+=dt;if(F.castT>=.6)startWait()}
  else if(F.st==='wait'){F.t+=dt;

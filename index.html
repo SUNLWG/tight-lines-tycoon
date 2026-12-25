@@ -26,7 +26,7 @@
   <div id="fishCtl">
     <div class="ctlRow">
       <label>Bait <select id="lureSel"></select></label>
-      <label title="How hard the fish must pull before the reel lets line out">Drag <input type="range" id="drag" min="5" max="100" step="1"> <span id="dragTxt"></span></label>
+      <label title="How hard the fish must pull before the reel lets line out">Drag <button id="dragDn" class="dragStep" title="Looser drag">−</button><input type="range" id="drag" min="5" max="100" step="1"><button id="dragUp" class="dragStep" title="Tighter drag">+</button> <span id="dragTxt"></span></label>
       <label id="leaderWrap" class="hidden"><input type="checkbox" id="leader"> Wire leader</label>
       <button id="digBtn">🪱 Dig worms</button>
     </div>
