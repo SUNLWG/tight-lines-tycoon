@@ -355,6 +355,9 @@ const ACH=[
  {id:'record',ic:'🏆',n:'World Record!',d:'Beat a real all-tackle world record.',r:0,c:()=>Object.keys(S.records).length>0},
  {id:'shop',ic:'🪝',n:'Shop Owner',d:'Open your bait & tackle shop in the 🏢 Office.',r:200,c:()=>S.biz.shop>=1},
  {id:'fleet',ic:'🚤',n:'Charter Captain',d:'Own 5 charter boats.',r:50000,c:()=>S.biz.boats>=5,p:()=>[S.biz.boats,5]},
+ {id:'job1',ic:'❗',n:'Helping Hand',d:'Finish a job for one of the island locals.',r:200,c:()=>((S.quests||{}).done||0)>=1},
+ {id:'job10',ic:'📜',n:'Hired Gun',d:'Finish 10 jobs for the locals.',r:8000,c:()=>((S.quests||{}).done||0)>=10,p:()=>[((S.quests||{}).done||0),10]},
+ {id:'job25',ic:'🌟',n:'Local Legend',d:'Finish 25 jobs for the locals.',r:75000,c:()=>((S.quests||{}).done||0)>=25,p:()=>[((S.quests||{}).done||0),25]},
  {id:'champ',ic:'🥇',n:'Tournament Champ',d:'Win a tournament.',r:1000,c:()=>S.tourWins>=1},
  {id:'allspots',ic:'🗺️',n:'World Traveler',d:'Unlock every island.',r:250000,c:()=>Object.keys(S.unlocked).length>=LOCS.length,p:()=>[Object.keys(S.unlocked).length,LOCS.length]},
  {id:'mil',ic:'💰',n:'Millionaire',d:'Earn $1,000,000 in total.',r:0,c:()=>S.earned>=1e6}
@@ -389,11 +392,12 @@ UI_PANELS.help={wide:false,
  <li>Carry your cooler to the <b>🐟 Fish Market</b> and sell your fish. When the 🧊 chip turns red your cooler is full — buy a bigger one at the 🛒 Tackle Shop!</li></ul>
  <h3>🌟 Grow your empire</h3><ul>
  <li>❓ <b>Trivia Hut:</b> answer fishing questions to earn cash and 🍀 <b>Lucky</b> time — rare fish bite twice as often!</li>
+ <li>❗ <b>Jobs:</b> locals with a <b>!</b> over their head have a job for you. Catch what they ask for, then go back when the mark turns into a <b>?</b> to get paid. Your jobs show in the 📜 chip at the top.</li>
  <li>⛵ <b>Boat Dock:</b> unlock new islands with money and ⭐ reputation and sail to them.</li>
  <li>🏢 <b>Office:</b> open a bait shop, hire charter boats and upgrade your market stall for income.</li>
  <li>🏆 <b>Tournaments:</b> 3 minutes to catch the heaviest bag. Beat the other anglers for big prizes!</li>
  <li>Check the 📘 Fishdex for each fish’s favorite bait, best time of day and best spot.</li></ul>
- <p class="sub">Top bar: 📘 Fishdex · 🎯 Goals · ⏩ wait one hour · 🔊 sound · ⛶ full screen · ❓ this help. Your game saves automatically.</p>
+ <p class="sub">Top bar: 📘 Fishdex · 🎯 Goals · ⏩ wait one hour · 🔊 sound · 🎵 music · ⛶ full screen · ❓ this help. Your game saves automatically.</p>
  <div class="btns"><button class="buy big" id="mClose">Let’s fish! 🎣</button></div>`},
  wire(){$('mClose').onclick=closeModal},
  onClose(){S.seenHelp=true}
