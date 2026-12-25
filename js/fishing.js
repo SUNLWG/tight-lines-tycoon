@@ -161,7 +161,8 @@ function showCatch(s,w,o){
  </div>${keepWhy&&!s.prot&&!s.cr?'<div class="catchWhy">🧊 '+keepWhy+'</div>':''}${aqOk||s.prot?'':'<div class="catchWhy">🐠 '+esc(aqWhy)+'</div>'}</div>`);
  const c=$('catchCv'),x=c.getContext('2d');const len=s.look.shape==='bill'||s.look.shape==='sail'||s.look.shape==='sword'?300:330;
  const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#1b5b86');gr.addColorStop(1,'#0b2c48');x.fillStyle=gr;x.fillRect(0,0,460,200);
- drawFish(x,s,215,100,len,1,1,false);
+ drawFish(x,s,196,86,len*.86,1,1,false); // up and left, to leave room for the size check
+ catchScale(x,s,w);
  if(o.record){addMoney(10000);S.rep+=100;}
  let decided=false;
  const finish=(kind,auto)=>{if(decided)return;decided=true;F.pendCatch=null;
@@ -185,6 +186,17 @@ function bodyPath(c,hx,H,sh){
   c.bezierCurveTo(hx*(pointy?.5:.75),-H*.66,-hx*.45,-H*.64,-hx,-H*.12);c.lineTo(-hx,H*.12);c.bezierCurveTo(-hx*.45,H*.62,hx*(pointy?.5:.75),H*.6,hx,pointy?0:H*.04)}
  c.closePath();
 }
+// corner inset on the catch photo: the fish next to a kid angler (4 ft 6 in), both to the same scale
+function catchScale(x,s,w){const Lin=lenIn(s,w),bw=136,bh=66,bx=460-bw-6,by=200-bh-6,KID=54;
+ x.save();x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,10):x.rect(bx,by,bw,bh);x.fill();
+ x.fillStyle='#cfe6f5';x.font='bold 10px system-ui,sans-serif';x.textAlign='left';x.fillText('📏 vs. you',bx+8,by+13);
+ const ppi=Math.min((bh-24)/KID,(bw-36)/Math.max(Lin,1)),gy=by+bh-6,kh=KID*ppi,kx=bx+12;
+ x.fillStyle='rgba(255,214,125,.9)'; // the kid: head, body, legs
+ x.beginPath();x.arc(kx+kh*.09,gy-kh*.9,kh*.09,0,7);x.fill();x.fillRect(kx+kh*.02,gy-kh*.8,kh*.14,kh*.42);x.fillRect(kx+kh*.03,gy-kh*.38,kh*.05,kh*.38);x.fillRect(kx+kh*.1,gy-kh*.38,kh*.05,kh*.38);
+ const fl=Math.max(9,Lin*ppi),fx=kx+kh*.22+fl/2+4,fy=gy-Math.min(kh*.55,(SHAPE_H[s.look.shape]||.34)*fl*.6+2);
+ drawFish(x,s,fx,fy,fl,1,1,false);
+ x.fillStyle='#cfe6f5';x.font='10px system-ui,sans-serif';x.textAlign='right';x.fillText(Lin>=24?Math.floor(Lin/12)+' ft '+Math.round(Lin%12)+' in':Lin+' in',bx+bw-8,by+13);
+ x.restore()}
 function drawFish(c,s,x,y,L,dir=1,alpha=1,sil=false,rot=0){
  const lk=s.look,sh=lk.shape||'normal';const H=L*(SHAPE_H[sh]||.34),hx=L/2;
  c.save();c.translate(x,y);c.rotate(rot);c.scale(dir,1);c.globalAlpha=alpha;
