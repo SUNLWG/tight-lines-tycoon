@@ -963,7 +963,10 @@ function drawHUD(t){
   const lw=112*u;txt('🐟 Fish energy',x,y+80*u,14*u,'#ffccbc','left',false,lw);bar(x+lw,y+69*u,w-lw,12*u,f.stam/100,'#ff8a65');
   const cap=lineCap();txt('🧵 Line out',x,y+102*u,14*u,'#e8f4ff','left',false,lw);bar(x+lw,y+91*u,w-lw,12*u,f.dist/cap,f.dist/cap>.8?'#ff5252':'#64b5f6');
   txt(Math.round(Math.max(0,f.dist))+' / '+cap+' yd',x,y+124*u,14*u,'#e8f4ff','left',false);
-  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
+  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip)hint='Drag screaming! 🔊';else if(f.w>=40&&f.dist<8)hint='🧤 Leader up — reel!';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
+  {const ld=f.w>=40&&f.dist<8&&!f.slip&&f.phase!=='jump'; // big-game finish: the leader is up, the mate reaches for it
+   if(ld&&!f.leader){f.leader=1;tone(880,.12,'triangle',.1);tone(1175,.18,'triangle',.1,0,.12)}
+   if(ld)txt('🧤 LEADER!',L.stack?vw/2:px/2,L.ctlY-(L.short?44:60)*u,(L.short?26:34)*u,'#ffd23f','center',true,L.stack?vw*.8:px*.9)}
   if(hint)txt(hint,x+w,y+124*u,15*u,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,w*.6);ry+=142*u}
  // ---- bottom prompt (just above the controls bar)
  const touch=typeof isTouch!=='undefined'&&isTouch;const cx=vw/2,by=L.ctlY-16,bw=vw-24;
