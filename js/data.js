@@ -21,7 +21,7 @@ const LURES=[
  {id:'crab',name:'Small Crabs',ic:'🦀',bait:1,price:60,qty:6,d:'Permit, sheepshead and tarpon can’t resist them.'},
  {id:'cut',name:'Cut Shad',ic:'🔪',bait:1,price:20,qty:8,d:'Fresh chunks of oily baitfish. Big blue cats follow the scent trail.'},
  {id:'squid',name:'Whole Squid',ic:'🦑',bait:1,price:120,qty:6,d:'Deep-drop and night bait for swordfish and other giants.'},
- {id:'bally',name:'Rigged Ballyhoo',ic:'🐠',bait:1,price:250,qty:5,d:'Trolled bait used by offshore captains for billfish.'},
+ {id:'bally',name:'Rigged Ballyhoo',ic:'🐠',bait:1,price:250,qty:5,d:'Trolled bait used by offshore captains for billfish. Sailfish love it (2× bites).',boost:{sailfish:2}},
  {id:'spinner',name:'Inline Spinner',ic:'🌀',bait:0,price:20,qty:3,d:'The flashing blade drives trout and bass crazy.'},
  {id:'fly',name:'Flies',ic:'🪰',bait:0,price:30,qty:6,d:'Hand-tied flies. Best with a fly rod (bigger hook-set window).'},
  {id:'plastic',name:'Texas-Rig Plastic Worm',ic:'🪱',bait:0,price:18,qty:5,d:'Weedless soft plastic. A bass classic.'},
@@ -32,7 +32,7 @@ const LURES=[
  {id:'jerk',name:'Jerkbait',ic:'🐟',bait:0,price:45,qty:2,d:'Twitch, twitch, pause… BAM.'},
  {id:'spoon',name:'Casting Spoon',ic:'🥄',bait:0,price:30,qty:3,d:'Wobbling metal spoon for pike, lake trout and mackerel.'},
  {id:'bucktail',name:'Giant Bucktail',ic:'🦊',bait:0,price:90,qty:1,d:'Huge musky lure with double blades.'},
- {id:'skirt',name:'Trolling Skirt Lure',ic:'🎏',bait:0,price:400,qty:1,d:'Big-game trolling lure for tuna, wahoo and marlin.'}
+ {id:'skirt',name:'Trolling Skirt Lure',ic:'🎏',bait:0,price:400,qty:1,d:'Big-game trolling lure for tuna, wahoo and marlin. Big lures pick out big fish: marlin hit it 3× as often as other baits, and small mahi leave it alone.',boost:{marlin:3,mahi:.5}}
 ];
 const LURE={};LURES.forEach(l=>LURE[l.id]=l);
 

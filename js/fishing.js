@@ -26,7 +26,7 @@ function biteWeights(){
   if(lucky&&s.r>=3)w*=2;
   if(typeof Events!=='undefined')w*=Events.biteMul(s); // feeding frenzy hook (events.js): favors bigger/rarer fish a bit
   sumAll+=w;
-  const likes=s.lures.includes(lure);w*=likes?1:.05;
+  const likes=s.lures.includes(lure);w*=likes?((LURE[lure]&&LURE[lure].boost&&LURE[lure].boost[s.id])||1):.05; // some lures pick out certain fish
   if(s.wary){if(line.type==='fluoro')w*=1.7;if(leaderOn())w*=.5}
   if(s.deep)w*=.35+1.3*fishCastPow();
   if(s.r>=3){if(S.extras.glasses)w*=1.25}
@@ -253,7 +253,9 @@ function darkness(h){if(h>=7&&h<=18)return 0;if(h>=21||h<4.5)return .5;if(h<7)re
 
 /* ================= scene layout helpers (logical units) ================= */
 function standXY(){const st=LOC[S.loc].stand;return{bank:[150,HZ+34],wade:[180,HZ+78],boat:[175,HZ+52],pier:[200,HZ+24],skiff:[170,HZ+50],bigboat:[220,HZ+30]}[st]}
-function targetXY(d){const maxD=F.viewMax||60;const t=clamp(d/maxD,0,1.1);const x0=standXY()[0]+90;return{x:x0+t*(W-x0-40),y:HZ+12+(1-Math.min(t,1))*95}}
+function targetXY(d){const maxD=F.viewMax||60;const t=clamp(d/maxD,0,1.1);const x0=standXY()[0]+90;
+ const xr=F.st==='fight'&&fishL.panelX?Math.max(x0+160,Math.min(W-40,fishL.panelX/fishL.k-70)):W-40; // during a fight keep the fish left of the fight panel
+ return{x:x0+t*(xr-x0),y:HZ+12+(1-Math.min(t,1))*95}}
 function fishXY(){const f=F.fight;const p=targetXY(f?f.dist:0);return{x:p.x+Math.sin(performance.now()/500)*12,y:p.y+26}}
 
 function splash(x,y,n){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-60,60),vy:rnd(-140,-40),t:rnd(.4,.8),c:'rgba(230,245,255,.9)'})}
@@ -904,6 +906,7 @@ function drawHUD(t){
  const fighting=F.st==='fight'&&F.fight;
  const pw=L.stack?Math.min(vw-2*pad,480):Math.min(Math.round(340*u),Math.round(vw*.46));
  const px=vw-pad-safeIns().r-pw; // keep clear of a landscape phone notch
+ L.panelX=L.stack?0:px; // the fight panel's left edge: fish (and their jumps) stay left of it
  // ---- info block: spot, island, weather, hot fish, Lucky, cooler (left, beside the Leave button)
  const ix=L.leaveR+10,iy=L.top;const iMax=(L.stack?vw-pad:px-12)-ix-20;
  let infoBottom=L.leaveB;
@@ -944,7 +947,7 @@ function drawHUD(t){
   const lw=112*u;txt('🐟 Fish energy',x,y+80*u,14*u,'#ffccbc','left',false,lw);bar(x+lw,y+69*u,w-lw,12*u,f.stam/100,'#ff8a65');
   const cap=lineCap();txt('🧵 Line out',x,y+102*u,14*u,'#e8f4ff','left',false,lw);bar(x+lw,y+91*u,w-lw,12*u,f.dist/cap,f.dist/cap>.8?'#ff5252':'#64b5f6');
   txt(Math.round(Math.max(0,f.dist))+' / '+cap+' yd',x,y+124*u,14*u,'#e8f4ff','left',false);
-  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&F.slipT>3)hint='Drag too loose? ⬆';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
+  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip&&F.slipT>3&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
   if(hint)txt(hint,x+w,y+124*u,15*u,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,w*.6);ry+=142*u}
  // ---- bottom prompt (just above the controls bar)
  const touch=typeof isTouch!=='undefined'&&isTouch;const cx=vw/2,by=L.ctlY-16,bw=vw-24;

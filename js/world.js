@@ -1014,6 +1014,8 @@ function onTap(e){
  const w=screenToWorld(e.clientX,e.clientY);
  // tapped an interaction target (building, board, spot marker, dock)?
  let target=null;
+ // tapped an edge arrow? walk to what it points at
+ for(const h of ptrHits)if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<34){target=h.it;break}
  // an angler with a job mark: the hit box reaches up to the ! / ? over their head, and beats buildings & spots
  if(questsOn())for(const n of M.npcs){if(npcMark(n)&&Math.abs(w.x-n.x)<TS*.6&&w.y>n.y-TS*2.7&&w.y<n.y+TS*.25){target=npcInter(n);break}}
  if(!target)for(const it of M.inter){
@@ -1204,6 +1206,7 @@ function updLife(dt){
    DRAW
    ===================================================================== */
 function draw(t){
+ ptrHits=[];
  if(!ctx||!M)return;
  const c=ctx,dk=nightAmt();
  c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;
@@ -1398,6 +1401,8 @@ function drawLabels(c,t){
  const n=(S.cooler||[]).length;
  if(n){const cap=coolerCap(),full=n>=cap;const[sx,sy]=toScr(P.x,P.y-TS*1.28);const sc=full?1+.06*Math.sin(t*8):1;c.save();c.translate(sx,sy);c.scale(sc,sc);pill(c,'🧊 '+n+'/'+cap,0,0,{fs:12,padY:4,padX:7,bg:full?'#d63031':'rgba(20,60,100,.85)',r:999});c.restore();
   if(full)drawMarketPointer(c,t)}
+ // brand-new angler: point at the nearest fishing spot until the first catch
+ if(!S.catches&&!n&&!(curInter&&curInter.kind==='spot')){let best=null,bd=1e9;for(const it of M.inter)if(it.kind==='spot'){const d=Math.hypot(P.x-it.x,P.y-it.y);if(d<bd){bd=d;best=it}}if(best)drawPointer(c,t,best,'🎣','rgba(30,140,90,.95)')}
  // NPC names + tip bubble
  for(const npcO of M.npcs){if(npcO===talkNpc)continue;const[sx,sy]=toScr(npcO.x,npcO.y-TS*1.3);if(sx<-80||sx>vw+80||sy<0||sy>vh+40)continue;c.globalAlpha=.85;pill(c,npcO.name,sx,sy,{fs:11,padY:3,padX:6,bg:'rgba(0,0,0,.45)',shadow:false,r:999});c.globalAlpha=1;
   const mk=npcMark(npcO);if(mk)drawQMark(c,sx,sy-36,mk,t+npcO.seed)}
@@ -1425,14 +1430,15 @@ function drawBubble(c,n,t){
  c.fillStyle='#2a2018';c.font='15px system-ui,sans-serif';lines.forEach((l,i)=>c.fillText(l,bx+12,by+28+i*lh));c.textBaseline='alphabetic';
  if(mk)drawQMark(c,bx+w-4,by+2,mk,t||0);
 }
-function drawMarketPointer(c,t){
- const it=M.inter.find(i=>i.kind==='market');if(!it)return;
+let ptrHits=[];   // edge arrows drawn this frame (tap one to walk there)
+function drawMarketPointer(c,t){const it=M.inter.find(i=>i.kind==='market');if(it)drawPointer(c,t,it,'🐟','rgba(214,48,49,.92)')}
+function drawPointer(c,t,it,ic,col){
  const[sx,sy]=toScr(it.x,it.y-TS*1.6);
  if(sx>20&&sx<vw-20&&sy>HUD_H+20&&sy<vh-20){const b=Math.abs(Math.sin(t*4))*8;c.fillStyle='#ffd23f';c.strokeStyle='#6b3a00';c.lineWidth=2;c.beginPath();c.moveTo(sx,sy+b);c.lineTo(sx-12,sy-14+b);c.lineTo(sx-5,sy-14+b);c.lineTo(sx-5,sy-30+b);c.lineTo(sx+5,sy-30+b);c.lineTo(sx+5,sy-14+b);c.lineTo(sx+12,sy-14+b);c.closePath();c.fill();c.stroke();return}
  // off-screen: arrow at the screen edge
  const cx=vw/2,cy=(vh+HUD_H)/2,dx=sx-cx,dy=sy-cy,a=Math.atan2(dy,dx),k=Math.min((vw/2-36)/Math.max(1,Math.abs(dx)),((vh-HUD_H)/2-36)/Math.max(1,Math.abs(dy))),ex=cx+dx*k,ey=cy+dy*k;
- c.save();c.translate(ex,ey);c.fillStyle='rgba(214,48,49,.92)';ell(c,0,0,24,24);c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
- c.font='18px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('🐟',0,1);c.rotate(a);c.fillStyle='#fff';c.beginPath();c.moveTo(34,0);c.lineTo(24,-8);c.lineTo(24,8);c.closePath();c.fill();c.restore();c.textBaseline='alphabetic';
+ ptrHits.push({x:ex,y:ey,it});c.save();c.translate(ex,ey);c.fillStyle=col;ell(c,0,0,24,24);c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
+ c.font='18px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(ic,0,1);c.rotate(a);c.fillStyle='#fff';c.beginPath();c.moveTo(34,0);c.lineTo(24,-8);c.lineTo(24,8);c.closePath();c.fill();c.restore();c.textBaseline='alphabetic';
 }
 function drawMinimap(c,t){
  if(!M.mini)return;const small=vw<560||vh<500,sc=small?2:3,w=M.w*sc,h=M.h*sc,y=HUD_H+8;let x=vw-w-10;
@@ -1504,5 +1510,5 @@ function isBusy(){return!!travel}
 
 return{init,load,update,draw,travelTo,isBusy,travelP:()=>travel?travel.t/TRAVEL_DUR:0,
  // debugging helpers (not part of the game contract)
- _dbg:{build,maps,player:P,boxFree,get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
+ _dbg:{build,maps,player:P,boxFree,get ptrHits(){return ptrHits},get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
 })();
