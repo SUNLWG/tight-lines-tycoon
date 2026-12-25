@@ -124,7 +124,9 @@ function land(){
  if(typeof Quests!=='undefined')try{Quests.onCatch(f.s,f.w)}catch(e){console.error(e)}
  let record=false;if(f.w>f.s.rec&&f.w>(S.records[f.s.id]||0)){record=true;S.records[f.s.id]=f.w}
  if(S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(f.s.id))tourAdd(f.s,f.w);
- checkAch();showCatch(f.s,f.w,{first,pb,record});F.fight=null;setAct();
+ // light-tackle bonus: a fish heavier than your line's breaking strength (like the real line-class records)
+ let lt=null;{const test=(gear('line')||{}).test;if(test&&f.w>test){const x=Math.min(3,.5*f.w/test);lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
+ checkAch();showCatch(f.s,f.w,{first,pb,record,lt});F.fight=null;setAct();
 }
 
 /* ================= catch pop-up =================
@@ -142,7 +144,7 @@ function showCatch(s,w,o){
  const cap=coolerCap(),inCooler=S.cooler.length,full=inCooler>=cap;const keepOk=!full&&!s.prot&&!s.cr;
  const keepWhy=s.prot?'Protected species — it must be released.':full?'Cooler full ('+inCooler+'/'+cap+') — sell at the 🐟 Fish Market or get a bigger cooler in the 🛒 Tackle Shop.':'';
  const pct=s.rec<9000?Math.round(w/s.rec*100):null;
- let tags='';if(o.record)tags+='<div class="pill r5" style="font-size:16px">🏆 NEW WORLD RECORD! +$10,000 and +100 ⭐</div> ';if(o.first)tags+='<span class="pill r3">🆕 New species!</span> ';if(o.pb&&!o.first)tags+='<span class="pill r2">📈 Personal best!</span> ';
+ let tags='';if(o.record)tags+='<div class="pill r5" style="font-size:16px">🏆 NEW WORLD RECORD! +$10,000 and +100 ⭐</div> ';if(o.first)tags+='<span class="pill r3">🆕 New species!</span> ';if(o.pb&&!o.first)tags+='<span class="pill r2">📈 Personal best!</span> ';if(o.lt)tags+='<span class="pill r4" title="Heavier than your line is rated for — a light-tackle catch!">🎖️ Light tackle: '+lbOz(w)+' on '+o.lt.test+' lb line · +'+fmt(o.lt.bonus)+'</span> ';
  const inTour=S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(s.id);
  openModal(`<div class="catchPop"><h2>You caught a ${esc(s.n)}!</h2>
  <div>${tags}<span class="pill ${'r'+s.r}">${RARITY[s.r]}</span> <span class="pill ${gc}">${g}</span>${inTour?' <span class="pill r4">🏆 Counts for tournament!</span>':''}</div>

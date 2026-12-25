@@ -431,6 +431,7 @@ UI_PANELS.help={wide:false,
  <li><b>Fight:</b> hold to reel. Watch the <b>tension bar</b>: the yellow mark is your <b>drag</b> (${k('↑')}${k('↓')} changes it). If tension hits the end, your line <b>snaps</b>.</li>
  <li><b>Jumps:</b> stop reeling when the fish jumps. <b>Slack:</b> keep reeling when it swims toward you.</li>
  <li><b>Line out:</b> if a fish takes all your line you get <b>spooled</b>. Bigger reels and braid hold more.</li>
+ <li>🎖️ <b>Light tackle:</b> land a fish heavier than your line is rated for (like a 10 lb bass on 6 lb line) for a bonus! Real anglers chase “line-class” records the same way.</li>
  <li>Press ${k('Esc')} or 🚶 <b>Leave spot</b> to walk away.</li></ol>
  <h3>🧊 Cooler → 💰 Market</h3><ul>
  <li>After a catch choose <b>🧊 Keep in cooler</b>, <b>🌊 Release</b> (earns ⭐ reputation) or <b>🐠 Aquarium</b> (earns money every second — open it to watch your fish swim, and tap one for a fun fact).</li>
