@@ -948,9 +948,11 @@ function drawHUD(t){
  if(fighting)txt(F.reeling?'Reeling…':(touch?'Hold the button to reel':'Hold SPACE / mouse to reel'),cx,by,16*u,'#fff','center',true,bw);
  // ---- messages (wrapped, centered above the horizon)
  // during a fight on wide layouts the fight panel sits on the right: keep messages in the free space left of it
- const side=fighting&&!L.stack,mx1=side?px-12:vw-pad,mcx=(pad+mx1)/2;
- const mw=Math.min(mx1-pad-8,780*u),shown=L.short?msgs.slice(-2):msgs,bigS=L.short?30:40;
- const msz=m=>(m.big?bigS:20)*u;let mh=0;for(const m of shown){const sz=msz(m);c.font=fishFont(sz,true);mh+=fishWrap(m.text,mw).length*sz*1.25+sz*.3}
+ // on short landscape screens the angler takes the left side: keep text to the right of them
+ const sxy=L.short&&standXY(),lx=sxy?Math.max(pad,(sxy[0]+60)*L.k):pad;
+ const side=fighting&&!L.stack,mx1=side?px-12:vw-pad,mcx=(lx+mx1)/2;
+ const mw=Math.min(mx1-lx-8,780*u),shown=L.short?msgs.slice(-2):msgs,bigS=L.short?30:40;
+ const msz=m=>(m.big?bigS:L.short?17:20)*u;let mh=0;for(const m of shown){const sz=msz(m);c.font=fishFont(sz,true);mh+=fishWrap(m.text,mw).length*sz*1.25+sz*.3}
  // below the HUD panels, but never down into the prompt / controls bar (y is the text baseline, so start one line down)
  const under=(side?infoBottom:Math.max(infoBottom,ry))+22*u;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),L.ctlY-44*u-mh);
  for(const m of shown){const a=clamp(m.t/.5,0,1),sz=msz(m);c.font=fishFont(sz,true);c.globalAlpha=a;my+=sz*.85;
