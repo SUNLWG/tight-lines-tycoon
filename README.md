@@ -16,6 +16,8 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 - **Feeding frenzies**: every few minutes birds start diving over one spot (or a mayfly hatch starts on the river). Bites come twice as fast there for about 2 minutes.
 - **Pets** that follow you around and help: a dog that digs worms, a cat, a river otter and a brown pelican.
 - **Animated aquarium tank**: watch your aquarium fish swim and tap them for fun facts.
+- **Daily challenges** with a day streak, and a **Trophy Room** of your personal bests compared to the real world records.
+- **Save codes** (🎯 Goals → ⚙️ Game): copy your whole game to another device, or download a backup.
 - Nature sounds and music that change with the island, time of day and weather.
 
 ## Controls

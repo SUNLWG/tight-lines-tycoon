@@ -374,9 +374,22 @@ UI_PANELS.goals={
   return uiHead(`🎯 Goals — ${n}/${ACH.length}`,`Caught ${S.catches} fish · Released ${S.releases} · Lost ${S.lost} · Islands ${Object.keys(S.unlocked).length}/${LOCS.length} · Trivia right ${S.quizRight}<div class="bar big"><i style="width:${n/ACH.length*100}%"></i></div>`)+
   `<div class="grid">${ACH.map(a=>{const done=S.ach[a.id];let pr='';if(!done&&a.p){try{const[c,m]=a.p();pr=`<div class="bar"><i style="width:${Math.min(100,c/m*100)}%"></i></div><small>${Math.min(c,m)}/${m}</small>`}catch(e){}}
    return`<div class="card ach ${done?'done':''}"><span class="ic">${done?a.ic:'🔒'}</span><div><b>${a.n}</b><div class="d">${a.d}${a.r?' Reward: <b class="money">'+fmt(a.r)+'</b>':''}</div>${pr}</div></div>`}).join('')}</div>
-  <h3>⚙️ Game</h3><p class="sub">Your game saves automatically on this device.</p><button id="resetBtn" class="danger">Start over (erase save)</button>`},
- wire(){$('resetBtn').onclick=()=>{if(!confirm('Erase ALL progress and start over?'))return;S=fresh();save();location.reload()}}
+  <h3>⚙️ Game</h3><p class="sub">Your game saves automatically on this device. To move it to another device (or keep a backup), make a <b>save code</b> and load it there.</p><div class="btns"><button id="saveExp">💾 Make save code</button><button id="saveDl">⬇️ Download backup</button><button id="saveImp">📂 Load a save code</button></div><div id="saveBox" class="hidden"><textarea id="saveTxt" rows="4" spellcheck="false" style="width:100%;font:12px monospace;margin-top:8px"></textarea><div class="btns"><button id="saveCopy">📋 Copy</button><button id="saveLoad" class="gold">✅ Load this code</button></div><p class="sub" id="saveMsg"></p></div><p style="margin-top:12px"><button id="resetBtn" class="danger">Start over (erase save)</button></p>`},
+ wire(){$('resetBtn').onclick=()=>{if(!confirm('Erase ALL progress and start over?'))return;S=fresh();save();location.reload()};uiWireSaveCode()}
 };
+
+/* ---------- 💾 save codes (move a game between devices) ---------- */
+function uiSaveCode(){save();return'TLT1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function uiReadSaveCode(txt){const m=String(txt||'').replace(/\s+/g,'').match(/^TLT1:([A-Za-z0-9+/=]+)$/);if(!m)return null;
+ try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.money!=='number'||!isFinite(o.money)||typeof o.dex!=='object'||!o.gear||typeof o.gear!=='object')return null;return o}catch(e){return null}}
+function uiWireSaveCode(){const box=$('saveBox'),ta=$('saveTxt'),msg=$('saveMsg');if(!box)return;const say=t=>{msg.textContent=t};
+ $('saveExp').onclick=()=>{box.classList.remove('hidden');ta.value=uiSaveCode();ta.focus();ta.select();say('This is your whole game as a code. Copy it somewhere safe, then use “Load a save code” on the other device.')};
+ $('saveDl').onclick=()=>{const blob=new Blob([uiSaveCode()],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tight-lines-save-'+new Date().toISOString().slice(0,10)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);notify('⬇️ Backup downloaded','#c9ffe0')};
+ $('saveImp').onclick=()=>{box.classList.remove('hidden');ta.value='';ta.focus();say('Paste a save code (it starts with TLT1:) and press “Load this code”.')};
+ $('saveCopy').onclick=()=>{ta.select();const done=()=>say('📋 Copied!');try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,()=>{document.execCommand('copy');done()});else{document.execCommand('copy');done()}}catch(e){say('Select the code and copy it yourself.')}};
+ $('saveLoad').onclick=()=>{const o=uiReadSaveCode(ta.value);if(!o){SFX.lose();say('❌ That doesn’t look like a save code. Copy the whole thing, starting with TLT1:');return}
+  if(!confirm('Load this save? Your game on this device will be replaced.'))return;S=Object.assign(fresh(),o);save();location.reload()};
+}
 
 /* ---------- ❓ Help ---------- */
 UI_PANELS.help={wide:false,
