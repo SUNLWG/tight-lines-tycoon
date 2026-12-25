@@ -211,7 +211,7 @@ function uiWireBiz(el){const b=S.biz,c=uiBizCosts();
 UI_PANELS.office={
  html(){const b=S.biz,c=uiBizCosts(),nLoc=Object.keys(S.unlocked).length;const rm=repMult();
   return uiHead(`🏢 Your Fishing Business`,`Money: ${uiMoney()} · Income <b class="good">${uiRate(income())}/s</b> · ⭐ bonus ×${rm.toFixed(2)}`)+
-  `<p class="sub">Your businesses earn money all the time — even while you’re away (at half speed, for up to 4 hours). ⭐ Reputation boosts all of it!</p><div class="grid">
+  `<p class="sub">Your businesses earn money all the time — even while you’re away (at half speed, for up to 4 hours). ⭐ Reputation boosts all of it!</p>${/* hook: trophy room button (js/trophy.js) */typeof Trophy!=='undefined'?Trophy.officeBtn():''}<div class="grid">
   <div class="card"><h4>🪝 Bait & Tackle Shop — Lv ${b.shop}</h4><div class="d">Sells bait to other anglers. Each level also gives you 5% off bait & lures (up to 50%).<br><b>Earns ${fmt(bizShopInc()*rm)}/s</b></div><div class="row"><span class="price">${fmt(c.shop)}</span>${uiBuyBtn(b.shop?'Upgrade':'Open shop',c.shop,'data-biz="shop"')}</div></div>
   <div class="card ${S.unlocked.lake?'':'locked'}"><h4>🚤 Charter Fleet — ${b.boats} boat${b.boats===1?'':'s'}</h4><div class="d">Hire captains to guide customers. Each boat earns more for every island you’ve unlocked (${nLoc}).${S.unlocked.lake?'':'<br><b>Unlock 🌲 Big North Lake first.</b>'}<br><b>Earns ${fmt(bizBoatInc()*rm)}/s</b></div><div class="row"><span class="price">${b.boats>=10?'Max fleet':fmt(c.boat)}</span>${!S.unlocked.lake||b.boats>=10?'<button disabled>Hire boat</button>':uiBuyBtn('Hire boat',c.boat,'data-biz="boat"')}</div></div>
   <div class="card"><h4>🐟 Fish Market Stall — Lv ${b.stall}</h4><div class="d">Sell your catch straight to restaurants. +15% sell price per level.<br><b>Sell prices ×${sellMult().toFixed(2)}</b></div><div class="row"><span class="price">${b.stall>=10?'Max':fmt(c.stall)}</span>${b.stall>=10?'<button disabled>Upgrade</button>':uiBuyBtn('Upgrade',c.stall,'data-biz="stall"')}</div></div>
@@ -401,11 +401,13 @@ UI_PANELS.help={wide:false,
  <li>❗ <b>Jobs:</b> locals with a <b>!</b> over their head have a job for you. Catch what they ask for, then go back when the mark turns into a <b>?</b> to get paid. Your jobs show in the 📜 chip at the top.</li>
  <li>🐦 <b>Feeding frenzy:</b> when birds start diving over a spot (look for the orange tag), hurry there — bites come twice as fast for about 2 minutes!</li>
  <li>🐾 <b>Pets:</b> adopt a dog or cat, or befriend a wild river otter or brown pelican, at the 🛒 Tackle Shop. Your buddy follows you everywhere and helps out. Tap it (or press <b>P</b>) for a trick!</li>
+ <li>📅 <b>Daily challenges:</b> 3 new ones every day (tap 📅 at the top). Finish all 3 for a bonus and keep your 🔥 streak going!</li>
+ <li>🏆 <b>Trophy Room:</b> in your 🏢 Office — a wall with your biggest fish of each kind, and how close you are to the world record.</li>
  <li>⛵ <b>Boat Dock:</b> unlock new islands with money and ⭐ reputation and sail to them.</li>
  <li>🏢 <b>Office:</b> open a bait shop, hire charter boats and upgrade your market stall for income.</li>
  <li>🏆 <b>Tournaments:</b> 3 minutes to catch the heaviest bag. Beat the other anglers for big prizes!</li>
  <li>Check the 📘 Fishdex for each fish’s favorite bait, best time of day and best spot.</li></ul>
- <p class="sub">Top bar: 📘 Fishdex · 🎯 Goals · ⏩ wait one hour · 🔊 sound · 🎵 music · ⛶ full screen · ❓ this help. Your game saves automatically.</p>
+ <p class="sub">Top bar: 📘 Fishdex · 🎯 Goals · ⏩ wait one hour · 📅 daily challenges · 🔊 sound · 🎵 music · ⛶ full screen · ❓ this help. Your game saves automatically.</p>
  <div class="btns"><button class="buy big" id="mClose">Let’s fish! 🎣</button></div>`},
  wire(){$('mClose').onclick=closeModal},
  onClose(){S.seenHelp=true}
