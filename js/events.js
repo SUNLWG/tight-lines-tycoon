@@ -68,7 +68,7 @@ function modalUp(){const m=document.getElementById('modal');return!!(m&&!m.class
 function busy(){try{return typeof World!=='undefined'&&World.isBusy&&World.isBusy()}catch(e){return false}}
 function mode(){try{return APP.mode}catch(e){return'world'}}
 function fishingHere(){return!!(cur&&mode()==='fish'&&typeof F!=='undefined'&&F.spot&&F.spot.id===cur.spot&&S.loc===cur.loc)}
-const icon=()=>cur&&cur.night?'🐟':'🐦';
+const icon=()=>cur&&isNight()?'🌊':'🐦'; // checked live: a 2-minute frenzy spans ~4 game hours
 
 /* ---------------- start / stop ---------------- */
 function start(spotId){
@@ -90,7 +90,7 @@ function stop(quiet){
 }
 // a little bird call (or bait splash at night) — uses the game's tone()/noise(), which respect the sound toggle
 function call(){try{
- if(cur.night){noise(.25,.12,1200);noise(.2,.08,2400);return}
+ if(isNight()){noise(.25,.12,1200);noise(.2,.08,2400);return}
  if(cur.loc==='river'||cur.loc==='pond'){[0,.12,.3].forEach(d=>tone(3200,.05,'sine',.04,600,d));return}
  tone(1500,.22,'triangle',.05,-700);tone(1350,.2,'triangle',.04,-600,.28);noise(.25,.08,1500)
 }catch(e){}}
@@ -108,7 +108,7 @@ function update(dt){
   cur.left-=dt;if(cur.left<=0&&!holding){stop(false);return}
   if(!cur.warned&&cur.left<25){cur.warned=true;if(mode()==='fish'&&fishingHere()&&typeof msg==='function')msg(icon()+' The frenzy is fading — 25 seconds left!','#ffc46b',2.6)}
   // walked up to the frenzy spot: explain what's happening (in the fishing view)
-  if(fishingHere()){if(!cur.seen){cur.seen=true;if(typeof msg==='function'){msg(icon()+' FRENZY! '+(cur.night?cur.fl.night:cur.fl.line),'#ffc46b',4.5);msg('Bites come 2× faster here right now!','#7dffb0',4.5)}}}
+  if(fishingHere()){if(!cur.seen){cur.seen=true;if(typeof msg==='function'){msg(icon()+' FRENZY! '+(isNight()?cur.fl.night:cur.fl.line),'#ffc46b',4.5);msg('Bites come 2× faster here right now!','#7dffb0',4.5)}}}
   else if(mode()!=='fish')cur.seen=false;
   return;
  }
@@ -210,10 +210,11 @@ function fadeA(){if(!cur)return 0;const on=Math.min(1,(cur.dur-cur.left)/2.5),of
 function drawWorld(c,t,M){
  const sp=spotOf(M);if(!sp)return;
  const TS=48,cx=sp.wx+(sp.wx-sp.x)*.35,cy=sp.wy+(sp.wy-sp.y)*.35,rx=TS*1.7,ry=TS*1.05;
+ {const T=c.getTransform(),sx=T.a*cx+T.e,sy=T.d*cy+T.f,m=(rx+150)*T.a;if(sx<-m||sx>c.canvas.width+m||sy<-m||sy>c.canvas.height+m)return} // off screen: skip
  c.save();c.globalAlpha=fadeA();
  if(cur.fl.hatch)hatch(c,t,cx,cy,rx,ry,1.7,8);
- else bait(c,t,cx,cy,rx*.9,ry*.9,1.7,cur.night?12:10);
- if(!cur.night)flock(c,t,cx,cy,rx*1.1,ry*1.1,TS*1.7,2.3,true);
+ else bait(c,t,cx,cy,rx*.9,ry*.9,1.7,isNight()?12:10);
+ if(!isNight())flock(c,t,cx,cy,rx*1.1,ry*1.1,TS*1.7,2.3,true);
  c.restore();
 }
 /* screen space: pulsing FRENZY tag over the spot, or an edge arrow when it's off screen */
@@ -230,7 +231,10 @@ function drawScreen(c,t,M,toScr,vw,vh){
   // little pointer down to the spot
   c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(-6,-1);c.lineTo(0,7);c.lineTo(6,-1);c.closePath();c.fill();
  }else{
-  const cx=vw/2,cy=(vh+HUD_H)/2,dx=sx-cx,dy=sy0+40-cy,a=Math.atan2(dy,dx),k=Math.min((vw/2-34)/Math.max(1,Math.abs(dx)),((vh-HUD_H)/2-34)/Math.max(1,Math.abs(dy))),ex=cx+dx*k,ey=cy+dy*k;
+  const cx=vw/2,cy=(vh+HUD_H)/2,dx=sx-cx,dy=sy0+40-cy,a=Math.atan2(dy,dx),k=Math.min((vw/2-34)/Math.max(1,Math.abs(dx)),((vh-HUD_H)/2-34)/Math.max(1,Math.abs(dy))),ex=cx+dx*k;let ey=cy+dy*k;
+  // stay clear of the minimap (top right) and the touch joystick (bottom left)
+  {const sc=(vw<560||vh<500)?2:3,mw=M.w*sc+60,mh=M.h*sc+26;if(ex>vw-mw&&ey<HUD_H+mh+40)ey=HUD_H+mh+40}
+  if(document.body.classList.contains('wTouch')){const j=document.getElementById('joy');const r=j&&j.getBoundingClientRect();if(r&&r.width&&ex<r.right+26&&ey>r.top-26)ey=r.top-26}
   const pul=1+.1*Math.sin(t*6);c.translate(ex,ey);c.scale(pul,pul);c.fillStyle='rgba(255,122,26,.95)';ell(c,0,0,22,22);c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
   c.font='17px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(icon(),0,1);
   c.rotate(a);c.fillStyle='#fff';c.beginPath();c.moveTo(32,0);c.lineTo(23,-7);c.lineTo(23,7);c.closePath();c.fill();
@@ -252,19 +256,20 @@ function drawScene(c,t){
  const hatchy=!!cur.fl.hatch,cx=Math.max(W*.62,W-Math.min(190,W*.24)),cy=HZ+(hatchy?34:16),rx=Math.min(hatchy?170:125,W*.2),ry=hatchy?24:11;
  c.save();c.globalAlpha=fadeA();
  if(hatchy)hatch(c,t,cx,cy,rx,ry,1.25,10);
- else bait(c,t,cx,cy,rx,ry,1.1,cur.night?13:11);
- if(!cur.night)flock(c,t,cx,HZ+12,rx*1.1,ry*(hatchy?1:2),hatchy?50:80,hatchy?1.6:1.9,false);
+ else bait(c,t,cx,cy,rx,ry,1.1,isNight()?13:11);
+ if(!isNight())flock(c,t,cx,HZ+12,rx*1.1,ry*(hatchy?1:2),hatchy?50:80,hatchy?1.6:1.9,false);
  // a small tag above the flock so you always know it's on
  const left=Math.max(0,Math.ceil(cur.left)),tag=icon()+' FRENZY '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- c.font='900 13px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
- const tw=c.measureText(tag).width+14,ty=HZ-(cur.night?28:hatchy?80:128),tx=Math.min(W-tw/2-6,cx);
- c.fillStyle=cur.left<25&&Math.sin(t*10)>0?'rgba(214,48,49,.9)':'rgba(255,122,26,.88)';rrect(c,tx-tw/2,ty-10,tw,20,10);c.fill();
+ const u=1/(typeof fishL!=='undefined'&&fishL.k||1); // scene units per CSS px: keep the tag 13 px on screen
+ c.font='900 '+Math.round(13*u)+'px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
+ const tw=c.measureText(tag).width+14*u,ty=HZ-(isNight()?28:hatchy?80:128),tx=Math.min(W-tw/2-6,cx);
+ c.fillStyle=cur.left<25&&Math.sin(t*10)>0?'rgba(214,48,49,.9)':'rgba(255,122,26,.88)';rrect(c,tx-tw/2,ty-10*u,tw,20*u,10*u);c.fill();
  c.fillStyle='#fff';c.fillText(tag,tx,ty+1);c.textBaseline='alphabetic';
  c.restore();
 }
 
 return{
- active(){return cur?{spot:cur.spot,loc:cur.loc,left:cur.left,night:cur.night,name:SPOT[cur.spot].name}:null},
+ active(){return cur?{spot:cur.spot,loc:cur.loc,left:cur.left,night:isNight(),name:SPOT[cur.spot].name}:null},
  start,stop:()=>stop(true),update,
  biteMul,waitMul,drawWorld,drawScreen,drawMini,drawScene,
  FLAVOR,

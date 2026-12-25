@@ -18,6 +18,7 @@ const Tank=(()=>{
  const SALT_LOCS={pier:1,flats:1,off:1,deep:1};
  const BOTTOM_SHAPES={cat:1,flat:1,grouper:1,lobe:1}; // catfish, flounder/halibut, goliath grouper, coelacanth
  const BOTTOM_IDS={carp:1};                            // carp root along the bottom too
+ const SOLO={pike:1,musky:1,marlin:1,sword:1,mako:1,flounder:1,halibut:1,channel:1,bluecat:1,goliath:1,cuda:1,coela:1}; // loners: they never school
  const FAST_SHAPES={tuna:1,mahi:1,bill:1,sail:1,sword:1,shark:1};
  const LONG_SHAPES={bill:1,sail:1,sword:1};
  const mq=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)')}catch(e){return null}})();
@@ -54,7 +55,7 @@ const Tank=(()=>{
  const hH=(s,L)=>L*((typeof SHAPE_H!=='undefined'&&SHAPE_H[s.look.shape])||.34)/2; // half body height
  const sandTop=()=>H*.85;
  function sizeFor(st){ // body length in CSS px: log of weight, clamped, relative to the tank
-  const base=Math.min(W,H*2.3);let k=clamp(.075+.06*Math.log10(1+st.f.w),.075,.25);if(LONG_SHAPES[st.s.look.shape])k*=.8;return base*k}
+  const base=Math.min(W,H*2.3);const k=clamp(.075+.06*Math.log10(1+st.f.w),.075,.3);return base*k} // bigger fish always draw bigger
  function speedFor(st){let v=W*.085/(1+.45*Math.log10(1+st.f.w));const sh=st.s.look.shape;
   if(FAST_SHAPES[sh])v*=1.25;if(sh==='long'||sh==='long2')v*=.8;if(st.bottom)v*=sh==='flat'?.45:.6;return v}
  function band(st){const hh=hH(st.s,st.L),sb=sandTop();
@@ -194,7 +195,7 @@ const Tank=(()=>{
   for(const st of L){
    const nL=sizeFor(st);if(Math.abs(nL-st.L)>.5)st.L=nL;
    const[y0,y1]=band(st),m=xMargin(st),spd=speedFor(st);
-   const grp=groups[st.s.id],idx=grp.indexOf(st),lead=grp[0];
+   const grp=SOLO[st.s.id]?[st]:groups[st.s.id],idx=grp.indexOf(st),lead=grp[0];
    let tx,ty,sp=spd;st.tt-=dt;st.happy=Math.max(0,st.happy-dt);
    if(idx>0&&!lead.rest){ // follow the leader: stay a little behind and to one side
     const side=idx%2?1:-1,row=Math.ceil(idx/2),back=lead.vx>=0?-1:1;

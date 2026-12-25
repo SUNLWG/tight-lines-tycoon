@@ -400,7 +400,7 @@ UI_PANELS.help={wide:false,
  <li>❓ <b>Trivia Hut:</b> answer fishing questions to earn cash and 🍀 <b>Lucky</b> time — rare fish bite twice as often!</li>
  <li>❗ <b>Jobs:</b> locals with a <b>!</b> over their head have a job for you. Catch what they ask for, then go back when the mark turns into a <b>?</b> to get paid. Your jobs show in the 📜 chip at the top.</li>
  <li>🐦 <b>Feeding frenzy:</b> when birds start diving over a spot (look for the orange tag), hurry there — bites come twice as fast for about 2 minutes!</li>
- <li>🐾 <b>Pets:</b> adopt a dog, cat, river otter or brown pelican at the 🛒 Tackle Shop. Your pet follows you everywhere and helps out. Tap it (or press <b>P</b>) for a trick!</li>
+ <li>🐾 <b>Pets:</b> adopt a dog or cat, or befriend a wild river otter or brown pelican, at the 🛒 Tackle Shop. Your buddy follows you everywhere and helps out. Tap it (or press <b>P</b>) for a trick!</li>
  <li>⛵ <b>Boat Dock:</b> unlock new islands with money and ⭐ reputation and sail to them.</li>
  <li>🏢 <b>Office:</b> open a bait shop, hire charter boats and upgrade your market stall for income.</li>
  <li>🏆 <b>Tournaments:</b> 3 minutes to catch the heaviest bag. Beat the other anglers for big prizes!</li>

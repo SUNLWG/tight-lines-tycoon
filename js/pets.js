@@ -22,10 +22,10 @@ const PETS=[
   fact:'Each cat ear has 32 muscles, so it can swivel toward the tiniest sound.'},
  {id:'otter',ic:'🦦',kind:'River Otter',name:'Pebble',price:12000,h:20,
   perk:'Loves happy fish: <b>+1 extra ⭐</b> every time you release one.',
-  fact:'North American river otters can hold their breath for up to 8 minutes, and they close their ears and nostrils underwater.'},
+  fact:'North American river otters can hold their breath for up to 8 minutes, and they close their ears and nostrils underwater. Wild otters are protected — never keep one as a real pet!',wild:1},
  {id:'pelican',ic:'🐦',kind:'Brown Pelican',name:'Captain Scoop',price:40000,h:42,
   perk:'Spots fish from above: <b>bites come 15% sooner</b> while it’s out.',
-  fact:'Brown pelicans dive headfirst from as high as 60 feet and scoop fish up in a throat pouch that holds about 3 gallons of water. Adults hardly ever make a sound!'}
+  fact:'Brown pelicans dive headfirst from as high as 60 feet and scoop fish up in a throat pouch that holds about 3 gallons of water. Adults hardly ever make a sound! Pelicans are protected wild birds — never keep one as a real pet!',wild:1}
 ];
 const PET={};PETS.forEach(p=>PET[p.id]=p);
 const IDLE={dog:[['sit',5,8],['wag',1.8,1.8],['scratch',1.6,1.6],['hop',1,1],['sniff',1.6,2]],
@@ -305,7 +305,7 @@ function drawTop(c,t){
  const w=W();if(!w)return;
  let busy=false;try{busy=World.isBusy()}catch(e){}
  if(busy){ // ride along in the boat while sailing to another island
-  if(!travelT0)travelT0=t;const p=(t-travelT0)/1.6,al=p<.25?p/.25:p>.75?(1-p)/.25:1;if(al<=0)return;
+  if(!travelT0)travelT0=t;const p=typeof World.travelP==='function'?World.travelP():(t-travelT0)/1.6,al=p<.25?p/.25:p>.75?(1-p)/.25:1;if(al<=0)return;
   const dpr=c.getTransform().a||1,Wd=c.canvas.width/dpr,H=c.canvas.height/dpr;
   const bx=Wd*.5+Math.sin(t*1.5)*10,by=H*.52+Math.sin(t*2.3)*4;
   c.save();c.globalAlpha=Math.max(0,Math.min(1,al));c.translate(bx,by);c.scale(1.6,1.6);
@@ -396,7 +396,7 @@ function shopHtml(){
   const own=p.owned[d.id],out=p.out===d.id,img=preview(d.id);
   const btns=out?`<span class="pill r2">✔ Out with you</span><button onclick="Pets.setOut(null)">🏠 Send home</button>`
    :own?`<button onclick="Pets.setOut('${d.id}')">🐾 Take out</button>`
-   :uiBuyBtn('Adopt',d.price,`onclick="Pets.buy('${d.id}')"`);
+   :uiBuyBtn(d.wild?'Befriend':'Adopt',d.price,`onclick="Pets.buy('${d.id}')"`);
   return`<div class="card petCard ${out?'eq':own?'own':''}">${img?`<img class="petImg" src="${img}" alt="${esc(d.kind)}">`:''}<h4>${d.ic} ${esc(d.kind)}${own?` — “${esc(nameOf(d.id))}”`:''}</h4><div class="d">${d.perk}<div class="petFact">💡 ${esc(d.fact)}</div></div><div class="row"><span class="price">${own?'Yours!':fmt(d.price)}</span><span class="petBtns">${own?`<button class="petRen" title="Rename" onclick="Pets.rename('${d.id}')">✏️</button>`:''}${btns}</span></div></div>`}).join('')}</div>`;
 }
 function refresh(){try{if(typeof uiRefresh==='function')uiRefresh()}catch(e){}}
@@ -416,14 +416,14 @@ function setOut(id){
 function rename(id){
  const p=st();if(!p.owned[id])return;
  let n=null;try{n=prompt('New name for your '+PET[id].kind.toLowerCase()+':',nameOf(id))}catch(e){}
- if(n==null)return;n=String(n).replace(/[<>&"]/g,'').trim().slice(0,14);
+ if(n==null)return;n=Array.from(String(n).replace(/[<>&"]/g,'').trim()).slice(0,14).join(''); // by characters, so emoji never split
  if(n&&n!==PET[id].name)p.names[id]=n;else delete p.names[id];
  refresh();
 }
 
 /* ---------- boot ---------- */
 (function boot(){
- if(typeof UI_SHOP_TABS!=='undefined'&&!UI_SHOP_TABS.some(x=>x[0]==='pets'))UI_SHOP_TABS.push(['pets','🐾 Pets']);
+ if(typeof UI_SHOP_TABS!=='undefined'&&!UI_SHOP_TABS.some(x=>x[0]==='pets'))UI_SHOP_TABS.splice(1,0,['pets','🐾 Pets']);
  const css=document.createElement('style');
  css.textContent='.petCard .petImg{width:150px;height:94px;align-self:center;display:block}.petCard .petFact{margin-top:6px;font-size:13px;color:#a9dcff}.petCard .petBtns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.petCard .petRen{padding:6px 9px}';
  document.head.appendChild(css);

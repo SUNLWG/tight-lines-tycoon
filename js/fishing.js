@@ -901,7 +901,7 @@ function drawHUD(t){
  const c=ctx,L=fishL,u=L.u,vw=L.vw,pad=10,loc=LOC[S.loc];
  const fighting=F.st==='fight'&&F.fight;
  const pw=L.stack?Math.min(vw-2*pad,480):Math.min(Math.round(340*u),Math.round(vw*.46));
- const px=vw-pad-pw;
+ const px=vw-pad-safeIns().r-pw; // keep clear of a landscape phone notch
  // ---- info block: spot, island, weather, hot fish, Lucky, cooler (left, beside the Leave button)
  const ix=L.leaveR+10,iy=L.top;const iMax=(L.stack?vw-pad:px-12)-ix-20;
  let infoBottom=L.leaveB;
@@ -929,7 +929,7 @@ function drawHUD(t){
   fishBox(px,ry,pw,th,'rgba(60,20,90,.75)');txt('🏆 '+S.tour.name,px+10*u,ry+22*u,15*u,'#ffd84a','left',true,pw-20*u);
   txt('⏱ '+fishMMSS(left)+'   Bag: '+S.tour.bag.length+'/'+S.tour.n+' · '+lbOz(tw),px+10*u,ry+45*u,14*u,'#fff','left',false,pw-20*u);ry+=th+8}
  if(S.extras.finder&&(F.st==='idle'||F.st==='wait'||F.st==='charge')){const{list,sum}=biteWeights();const top=list.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  const fw=L.stack?pw:Math.min(pw,250*u),fx=vw-pad-fw,rh=20*u;fishBox(fx,ry,fw,(30+top.length*20)*u+6,'rgba(0,26,14,.72)');
+  const fw=L.stack?pw:Math.min(pw,250*u),fx=vw-pad-safeIns().r-fw,rh=20*u;fishBox(fx,ry,fw,(30+top.length*20)*u+6,'rgba(0,26,14,.72)');
   txt('📡 Biting on your bait:',fx+10*u,ry+21*u,14*u,'#7dffb0','left',true,fw-20*u);
   top.forEach(([s,w],i)=>txt((S.dex[s.id]?s.n:'???')+' '+'●'.repeat(clamp(Math.round(w/sum*5),1,5)),fx+10*u,ry+(42+i*20)*u,14*u,'#c9ffe0','left',false,fw-20*u));ry+=(30+top.length*20)*u+6}
  if(fighting){const f=F.fight,Lt=gear('line').test,D=dragLb();

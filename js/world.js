@@ -1246,8 +1246,8 @@ function draw(t){
  drawAtmosphere(c,t,dk);
  // 9. labels, bubbles, minimap
  drawLabels(c,t);
- if(typeof Events!=='undefined')try{Events.drawScreen(c,t,M,toScr,vw,vh)}catch(e){} // feeding frenzy hook (events.js): FRENZY tag / edge arrow
  drawMinimap(c,t);
+ if(typeof Events!=='undefined')try{Events.drawScreen(c,t,M,toScr,vw,vh)}catch(e){} // feeding frenzy hook (events.js): FRENZY tag / edge arrow (over the minimap)
  if(travel)drawTravel(c,t);
  if(typeof Pets!=='undefined')try{Pets.drawTop(c,t)}catch(e){} // PETS hook: name tag, trick sparkles, riding in the boat
 }
@@ -1436,7 +1436,7 @@ function drawMarketPointer(c,t){
 }
 function drawMinimap(c,t){
  if(!M.mini)return;const small=vw<560||vh<500,sc=small?2:3,w=M.w*sc,h=M.h*sc,y=HUD_H+8;let x=vw-w-10;
- const L=LOC[M.id],lab=L.icon+' '+L.name;c.font='bold 12px system-ui,sans-serif';const tw=c.measureText(lab).width+12,bw=Math.max(w+8,tw),bx=vw-bw-6;
+ const L=LOC[M.id],lab=L.icon+' '+L.name;c.font='bold 12px system-ui,sans-serif';const tw=c.measureText(lab).width+12,bw=Math.max(w+8,tw),bx=vw-bw-6-safeIns().r;
  x=bx+(bw-w)/2;c.save();c.globalAlpha=.92;c.fillStyle='rgba(8,24,38,.75)';rr(c,bx,y-4,bw,h+26,10);c.fill();
  c.save();rr(c,x,y,w,h,6);c.clip();c.imageSmoothingEnabled=false;c.drawImage(M.mini,x,y,w,h);c.imageSmoothingEnabled=true;
  const f=sc/TS;
@@ -1502,7 +1502,7 @@ function init(){
 }
 function isBusy(){return!!travel}
 
-return{init,load,update,draw,travelTo,isBusy,
+return{init,load,update,draw,travelTo,isBusy,travelP:()=>travel?travel.t/TRAVEL_DUR:0,
  // debugging helpers (not part of the game contract)
  _dbg:{build,maps,player:P,boxFree,get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
 })();
