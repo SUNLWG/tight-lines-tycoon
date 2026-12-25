@@ -1230,12 +1230,14 @@ function draw(t){
  for(const o of M.objs){const pad=o.k==='ship'?TS*6:o.k==='lighthouse'||o.k==='silo'||o.k==='windmill'?TS*4:TS*3;const ow=o.w||0;if(o.x+ow+pad<vx0||o.x-pad>vx1||o.y-pad*1.3>vy1||o.y+pad<vy0)continue;list.push({y:o.k==='bld'||o.k==='barn'?o.y+o.h:o.k==='board'?o.y+TS*.85:o.k==='boat'||o.k==='ship'?o.y-TS:o.y,o})}
  for(const n of M.npcs)list.push({y:n.y,n});
  list.push({y:P.y,p:1});
+ if(typeof Pets!=='undefined')try{Pets.addDraw(list)}catch(e){} // PETS hook: the pet joins the y-sorted draw list
  for(const a of life)if(a.k==='crab'||a.k==='duck'||a.k==='loon'||a.k==='heron')list.push({y:a.y,a});
  list.sort((a,b)=>a.y-b.y);
- for(const e of list){if(e.p)drawPlayer(c,t);else if(e.n)drawNpc(c,e.n,t);else if(e.a)drawCreature(c,e.a,t);else drawObj(c,e.o,t,dk)}
+ for(const e of list){if(e.fn)e.fn(c,t);else if(e.p)drawPlayer(c,t);else if(e.n)drawNpc(c,e.n,t);else if(e.a)drawCreature(c,e.a,t);else drawObj(c,e.o,t,dk)}
  // 6. high effects (smoke, splashes) & flyers
  drawFxHigh(c,t);
  for(const a of life)if(a.k==='gull'||a.k==='bird'||a.k==='butterfly')drawCreature(c,a,t);
+ if(typeof Events!=='undefined')try{Events.drawWorld(c,t,M)}catch(e){} // feeding frenzy hook (events.js): birds + bait over the spot
  // 7. cloud shadows
  const cloudA=S.weather==='cloud'?.13:S.weather==='rain'?.1:S.weather==='wind'?.06:0;
  if(cloudA)for(const cl2 of clouds){if(cl2.x+cl2.r<vx0||cl2.x-cl2.r>vx1||cl2.y+cl2.r<vy0||cl2.y-cl2.r>vy1)continue;const g=c.createRadialGradient(cl2.x,cl2.y,0,cl2.x,cl2.y,cl2.r);g.addColorStop(0,'rgba(10,20,40,'+cloudA+')');g.addColorStop(1,'rgba(10,20,40,0)');c.fillStyle=g;c.fillRect(cl2.x-cl2.r,cl2.y-cl2.r,cl2.r*2,cl2.r*2)}
@@ -1244,8 +1246,10 @@ function draw(t){
  drawAtmosphere(c,t,dk);
  // 9. labels, bubbles, minimap
  drawLabels(c,t);
+ if(typeof Events!=='undefined')try{Events.drawScreen(c,t,M,toScr,vw,vh)}catch(e){} // feeding frenzy hook (events.js): FRENZY tag / edge arrow
  drawMinimap(c,t);
  if(travel)drawTravel(c,t);
+ if(typeof Pets!=='undefined')try{Pets.drawTop(c,t)}catch(e){} // PETS hook: name tag, trick sparkles, riding in the boat
 }
 function drawObj(c,o,t,dk){
  switch(o.k){
@@ -1438,6 +1442,7 @@ function drawMinimap(c,t){
  const f=sc/TS;
  for(const it of M.inter){c.fillStyle=it.kind==='spot'?'#3df2ff':it.kind==='dock'?'#ffffff':'#ffd23f';ell(c,x+it.x*f,y+it.y*f,sc*.9+1,sc*.9+1);c.fill()}
  for(const n of M.npcs){const mk=npcMark(n);if(!mk)continue;c.fillStyle=mk==='?'?'#4cd187':'#ffd23f';ell(c,x+n.x*f,y+n.y*f,sc+1.6,sc+1.6);c.fill();c.strokeStyle='#3a2300';c.lineWidth=1.2;c.stroke()}
+ if(typeof Events!=='undefined')try{Events.drawMini(c,t,M,x,y,f,sc)}catch(e){} // feeding frenzy hook (events.js): minimap marker
  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.strokeRect(x+cam.x*f,y+cam.y*f,vw/z*f,vh/z*f);
  const pulse=1+.3*Math.sin(t*6);c.fillStyle='#ff3b3b';ell(c,x+P.x*f,y+P.y*f,2.6*pulse+1,2.6*pulse+1);c.fill();c.strokeStyle='#fff';c.lineWidth=1.2;c.stroke();
  c.restore();

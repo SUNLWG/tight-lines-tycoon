@@ -30,7 +30,7 @@ const leaderOn=()=>!!(S.extras.leader&&S.leader);
 function lineCap(){const r=gear('reel'),l=gear('line');return Math.round(r.cap*(l.type==='braid'?1.7:1)*clamp(Math.sqrt(20/l.test),.55,1.6))}
 function dragLb(){return Math.min(S.drag/100*gear('line').test,gear('reel').drag)}
 function discount(){return Math.min(.5,S.biz.shop*.05)}
-function sellMult(){return(1+.15*S.biz.stall)*(S.extras.ice?1.15:1)}
+function sellMult(){return(1+.15*S.biz.stall)*(S.extras.ice?1.15:1)*(typeof Pets!=='undefined'?Pets.sellMult():1)} // PETS hook: cat +5%
 function repMult(){return 1+S.rep/400}
 const AQ_LIMIT=[15,80,400,2500];const AQ_COST=[0,6000,45000,300000];
 /* aquarium income per second: rarer, bigger fish from farther islands draw more visitors */

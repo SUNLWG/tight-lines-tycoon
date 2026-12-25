@@ -24,6 +24,7 @@ function biteWeights(){
  const mods=F.spot&&F.spot.loc===loc?F.spot.mods||{}:{};const lucky=S.lucky>0;
  for(const s of SPECIES){if(s.loc!==loc)continue;let w=RW[s.r]*timeMult(s)*(mods[s.id]||1);
   if(lucky&&s.r>=3)w*=2;
+  if(typeof Events!=='undefined')w*=Events.biteMul(s); // feeding frenzy hook (events.js): favors bigger/rarer fish a bit
   sumAll+=w;
   const likes=s.lures.includes(lure);w*=likes?1:.05;
   if(s.wary){if(line.type==='fluoro')w*=1.7;if(leaderOn())w*=.5}
@@ -50,6 +51,8 @@ function startWait(){
  let wait=rnd(2,6.5)/Math.sqrt(ratio)/WX[S.weather].m/(S.extras.finder?1.15:1);
  if(S.tour)wait*=.75;
  if(S.lucky>0)wait*=.7;
+ if(typeof Pets!=='undefined')wait*=Pets.biteMult(); // PETS hook: pelican spots fish (bites 15% sooner)
+ if(typeof Events!=='undefined')wait*=Events.waitMul(); // feeding frenzy hook (events.js): bites ~2x faster
  F.t=0;F.biteAt=wait;F.nibAt=rnd(.8,2);F.nibT=0;F.bite=false;F.idleT=0;
  if(ratio<.2)F.hint=true;else F.hint=false;
 }
@@ -162,7 +165,7 @@ function showCatch(s,w,o){
  const finish=(kind,auto)=>{if(decided)return;decided=true;F.pendCatch=null;
   if(kind==='keep'){S.cooler.push({id:s.id,w});msg('Into the cooler 🧊 ('+S.cooler.length+'/'+cap+')','#9fe7ff');SFX.plop();if(S.cooler.length>=cap)msg('Cooler full! Sell your catch at the 🐟 Fish Market','#ffd27d',3.5)}
   else if(kind==='aq'){S.aq.push({id:s.id,w});msg('Added to your aquarium 🐠','#9fe7ff')}
-  else{S.rep+=rep;S.releases++;S.dex[s.id].rel++;if(kind==='photo'){addMoney(val);SFX.buy();msg('📸 Snap! +'+fmt(val)+' sponsor bonus · +'+rep+' ⭐','#9fe7ff')}else msg('Released! +'+rep+' ⭐ 🌊','#9fe7ff');splash(targetXY(4).x,targetXY(4).y,10)}
+  else{S.rep+=rep;S.releases++;S.dex[s.id].rel++;if(typeof Pets!=='undefined')Pets.onRelease(); /* PETS hook: otter +1 rep */if(kind==='photo'){addMoney(val);SFX.buy();msg('📸 Snap! +'+fmt(val)+' sponsor bonus · +'+rep+' ⭐','#9fe7ff')}else msg('Released! +'+rep+' ⭐ 🌊','#9fe7ff');splash(targetXY(4).x,targetXY(4).y,10)}
   checkAch();if(!auto)closeModal();F.st='idle';setAct();renderLureSel();updTop()};
  F.pendCatch=()=>finish(s.cr?'photo':keepOk?'keep':'rel',true);
  if(s.cr)$('cPhoto').onclick=()=>finish('photo');
@@ -831,6 +834,7 @@ function draw(t){
  for(let i=0;i<14;i++){const y=HZ+8+i*i*1.5;const off=(t*(10+i*3)*wv)%80;c.beginPath();for(let x=-80+off;x<W;x+=80){c.moveTo(x,y);c.quadraticCurveTo(x+10,y-2*wv,x+20,y)}c.stroke()}
  fishWaterLive(c,t);
  fishBlit(fishLayer('midO',-FISH_M,HZ-160,W+2*FISH_M,H-HZ+160,fishMidOver));
+ if(typeof Events!=='undefined')try{Events.drawScene(c,t)}catch(e){} // feeding frenzy hook (events.js): birds + bait near the horizon
  drawStand(t);
  fishFg(c,t);
  // line + lure/fish

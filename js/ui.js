@@ -137,6 +137,7 @@ function uiShopBody(){const disc=discount(),here=LOC[S.loc];
  case'extras':return`<div class="grid">${EXTRAS.map(x=>`<div class="card ${S.extras[x.id]?'own':''}"><h4>${x.ic} ${esc(x.name)}</h4><div class="d">${esc(x.d)}</div><div class="row"><span class="price">${fmt(x.price)}</span>${S.extras[x.id]?'<span class="pill r2">✔ Owned</span>':uiBuyBtn('Buy',x.price,`data-x="${x.id}"`)}</div></div>`).join('')}</div>`;
  case'coolers':return`<p class="sub">Your cooler is how many fish you can carry to the 🐟 Fish Market. Right now: <b>${S.cooler.length}/${coolerCap()}</b>.</p><div class="grid">${COOLERS.map((c,i)=>{const cur=i===S.coolerLvl,old=i<S.coolerLvl;
    return`<div class="card ${cur?'eq':old?'own old':''}"><h4>${UI_COOLER_IC[i]||'🧊'} ${esc(c.name)}</h4><div class="d">Carries up to <b>${c.cap} fish</b>.${i?'':' Everyone starts with one!'}</div><div class="row"><span class="price">${c.price?fmt(c.price):'Free'}</span>${cur?'<span class="pill r2">✔ In use</span>':old?'<span class="pill">Upgraded</span>':uiBuyBtn('Upgrade',c.price,`data-cool="${i}"`)}</div></div>`}).join('')}</div>`;
+ case'pets':return typeof Pets!=='undefined'?Pets.shopHtml():''; // PETS hook
  case'outfits':return`<p class="sub">Change how your angler looks on the islands and at the fishing spots.</p><div class="grid outfits">${OUTFITS.map(o=>{const own=S.outfits[o.id],wear=S.outfit===o.id;
    return`<div class="card ${wear?'eq':own?'own':''}"><canvas class="angler" width="220" height="260" data-outfit="${o.id}"></canvas><h4>${esc(o.name)}</h4><div class="row"><span class="price">${o.price?fmt(o.price):'Free'}</span>${wear?'<span class="pill r2">✔ Wearing</span>':own?`<button data-wear="${o.id}">Wear</button>`:uiBuyBtn('Buy',o.price,`data-outfit-buy="${o.id}"`)}</div></div>`}).join('')}</div>`;
  }return''}
@@ -225,12 +226,13 @@ UI_PANELS.aquarium={
   if(!b.aqSlots)return uiHead(`🐠 Public Aquarium`,`Money: ${uiMoney()}`)+`<div class="empty"><div class="big">🐠</div><p><b>No aquarium yet!</b> Build one and visitors will pay to see the fish you catch. Rare fish earn the most.</p></div><div class="grid">${uiAqCard()}</div>`;
   const list=S.aq.map((f,i)=>({f,i})).filter(o=>SP[o.f.id]).sort((a,c)=>SP[c.f.id].r-SP[a.f.id].r||c.f.w-a.f.w);
   return uiHead(`🐠 Public Aquarium`,`Money: ${uiMoney()} · ${S.aq.length}/${b.aqSlots} fish · Earns <b class="good">${uiRate(S.aq.reduce((a,f)=>a+aqVal(f),0)*repMult())}/s</b>`)+
-  `<canvas id="aqCv" width="1920" height="600"></canvas>
+  `${/* hook: animated tank (js/tank.js) */typeof Tank!=='undefined'?Tank.html():'<canvas id="aqCv" width="1920" height="600"></canvas>'}
   <h3>Your fish <small>tanks hold fish up to ${uiNum(AQ_LIMIT[b.aqLvl])} lb</small></h3><div class="grid">${list.map(({f,i})=>{const s=SP[f.id];return`<div class="card aqCard"><div class="aqTop">${uiFishCv(s.id,110,52)}<div class="fInfo"><b>${esc(s.n)}</b><div><span class="pill r${s.r}">${RARITY[s.r]}</span></div><small>${lbOz(f.w)}</small></div></div><div class="row"><span class="good"><b>+${uiRate(aqVal(f)*repMult())}/s</b></span><button class="gold" data-aqs="${i}">Sell ${fmt(fishValue(s,f.w))}</button></div></div>`}).join('')||'<p class="sub">Empty! Catch a fish and choose 🐠 Aquarium.</p>'}</div>
   <h3>Upgrades</h3><div class="grid">${uiAqCard()}</div>`},
  wire(el){uiWireBiz(el);uiAqSync();
   el.querySelectorAll('[data-aqs]').forEach(x=>x.onclick=()=>{const f=S.aq.splice(+x.dataset.aqs,1)[0];if(!f)return;const v=SP[f.id]?fishValue(SP[f.id],f.w):0;addMoney(v);SFX.buy();notify(`Sold ${SP[f.id]?SP[f.id].n:'fish'} +${fmt(v)}`,'#ffd84a');uiRefresh()});
   if($('aqCv'))drawAq(performance.now()/1000,0);
+  if(typeof Tank!=='undefined')Tank.mount(el); // hook: animated tank (js/tank.js)
  }
 };
 function drawAq(t,dt){const c=$('aqCv');if(!c)return;uiAqSync();const x=c.getContext('2d');x.setTransform(c.width/960,0,0,c.height/300,0,0);
@@ -392,11 +394,13 @@ UI_PANELS.help={wide:false,
  <li><b>Line out:</b> if a fish takes all your line you get <b>spooled</b>. Bigger reels and braid hold more.</li>
  <li>Press ${k('Esc')} or 🚶 <b>Leave spot</b> to walk away.</li></ol>
  <h3>🧊 Cooler → 💰 Market</h3><ul>
- <li>After a catch choose <b>🧊 Keep in cooler</b>, <b>🌊 Release</b> (earns ⭐ reputation) or <b>🐠 Aquarium</b> (earns money every second).</li>
+ <li>After a catch choose <b>🧊 Keep in cooler</b>, <b>🌊 Release</b> (earns ⭐ reputation) or <b>🐠 Aquarium</b> (earns money every second — open it to watch your fish swim, and tap one for a fun fact).</li>
  <li>Carry your cooler to the <b>🐟 Fish Market</b> and sell your fish. When the 🧊 chip turns red your cooler is full — buy a bigger one at the 🛒 Tackle Shop!</li></ul>
  <h3>🌟 Grow your empire</h3><ul>
  <li>❓ <b>Trivia Hut:</b> answer fishing questions to earn cash and 🍀 <b>Lucky</b> time — rare fish bite twice as often!</li>
  <li>❗ <b>Jobs:</b> locals with a <b>!</b> over their head have a job for you. Catch what they ask for, then go back when the mark turns into a <b>?</b> to get paid. Your jobs show in the 📜 chip at the top.</li>
+ <li>🐦 <b>Feeding frenzy:</b> when birds start diving over a spot (look for the orange tag), hurry there — bites come twice as fast for about 2 minutes!</li>
+ <li>🐾 <b>Pets:</b> adopt a dog, cat, river otter or brown pelican at the 🛒 Tackle Shop. Your pet follows you everywhere and helps out. Tap it (or press <b>P</b>) for a trick!</li>
  <li>⛵ <b>Boat Dock:</b> unlock new islands with money and ⭐ reputation and sail to them.</li>
  <li>🏢 <b>Office:</b> open a bait shop, hire charter boats and upgrade your market stall for income.</li>
  <li>🏆 <b>Tournaments:</b> 3 minutes to catch the heaviest bag. Beat the other anglers for big prizes!</li>
