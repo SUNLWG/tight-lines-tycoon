@@ -425,11 +425,14 @@ function drawHUD(t){
  if(F.st==='wait')txt(F.bite?'SET THE HOOK!':F.hint&&F.t>6?'Nothing’s biting… try a different bait or lure!':'Waiting for a bite… don’t pull on nibbles!',cx,by,(F.bite?28:16)*u,F.bite?'#ffeb3b':'#fff','center',true,bw);
  if(fighting)txt(F.reeling?'Reeling…':(touch?'Hold the button to reel':'Hold SPACE / mouse to reel'),cx,by,16*u,'#fff','center',true,bw);
  // ---- messages (wrapped, centered above the horizon)
- const mw=Math.min(vw-28,780*u);let mh=0;for(const m of msgs){const sz=(m.big?40:20)*u;c.font=fishFont(sz,true);mh+=fishWrap(m.text,mw).length*sz*1.25+sz*.3}
- // below the HUD panels, but never down into the prompt / controls bar
- const under=Math.max(infoBottom,ry)+22*u;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),L.ctlY-44*u-mh);
- for(const m of msgs){const a=clamp(m.t/.5,0,1),sz=(m.big?40:20)*u;c.font=fishFont(sz,true);c.globalAlpha=a;
-  for(const line of fishWrap(m.text,mw)){txt(line,cx,my,sz,m.color,'center');my+=sz*1.25}c.globalAlpha=1;my+=sz*.3}
+ // during a fight on wide layouts the fight panel sits on the right: keep messages in the free space left of it
+ const side=fighting&&!L.stack,mx1=side?px-12:vw-pad,mcx=(pad+mx1)/2;
+ const mw=Math.min(mx1-pad-8,780*u),shown=L.short?msgs.slice(-2):msgs,bigS=L.short?30:40;
+ const msz=m=>(m.big?bigS:20)*u;let mh=0;for(const m of shown){const sz=msz(m);c.font=fishFont(sz,true);mh+=fishWrap(m.text,mw).length*sz*1.25+sz*.3}
+ // below the HUD panels, but never down into the prompt / controls bar (y is the text baseline, so start one line down)
+ const under=(side?infoBottom:Math.max(infoBottom,ry))+22*u;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),L.ctlY-44*u-mh);
+ for(const m of shown){const a=clamp(m.t/.5,0,1),sz=msz(m);c.font=fishFont(sz,true);c.globalAlpha=a;my+=sz*.85;
+  for(const line of fishWrap(m.text,mw)){txt(line,mcx,my,sz,m.color,'center');my+=sz*1.25}my-=sz*.85;c.globalAlpha=1;my+=sz*.3}
 }
 
 /* ================= input ================= */
