@@ -105,7 +105,7 @@ const Trophy=(()=>{
   ${nw?'<span class="tpRib">✨ NEW</span>':''}${wr?'<span class="tpWR" title="World record!">🏆</span>':''}
   ${uiFishCv(s.id,150,70)}
   <div class="tpBrass"><b>${esc(s.n)}</b><span class="tpW">${lbOz(w)}</span>${gr?`<span class="tpGr ${gr[1]}">${esc(gr[0])}</span>`:''}</div>
-  <div class="tpRec">${pct!==null?`<div class="tpBar${pct>=100?' wr':''}" role="img" aria-label="${Math.floor(pct)} percent of the world record"><i style="width:${Math.min(100,Math.max(2,pct)).toFixed(1)}%"></i></div>`:''}${recTxt}${pct!==null&&pct<100?`<br><span style="opacity:.8">record: ${lbOz(s.rec)}</span>`:''}</div>
+  <div class="tpRec">${pct!==null?`<div class="tpBar${pct>=100?' wr':''}" role="img" aria-label="${Math.floor(pct)} percent of the world record"><i style="width:${Math.min(100,Math.max(2,pct)).toFixed(1)}%"></i></div>`:''}${recTxt}${pct!==null&&pct<100?`<br><span style="opacity:.8">record: ${esc(s.recT?s.recT.split(' — ')[0]:lbOz(s.rec))}</span>`:''}</div>
   ${nw?'<span class="tpPB">New personal best!</span>':''}</div>`}
 
  function html(){scan();

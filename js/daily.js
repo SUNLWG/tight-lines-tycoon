@@ -68,7 +68,7 @@ const PERIOD={dawn:'at dawn',day:'in the daytime',dusk:'at dusk',night:'at night
 function info(c){
  switch(c.type){
   case'catchAt':return{ic:'🎣',t:`Catch ${c.goal} fish at ${isle(c.loc)}`,h:'Any kind of fish counts — keep it or let it go.'};
-  case'big':return{ic:'⚖️',t:`Land a fish over ${c.lb} lb at ${isle(c.loc)}`,h:'Big fish like deeper water — try a long cast.'};
+  case'big':return{ic:'⚖️',t:`Land a fish over ${c.lb} lb at ${isle(c.loc)}`,h:bigHint(c)};
   case'species':{const s=SP[c.sp];const baits=s.lures.slice(0,3).map(id=>LURE[id]?LURE[id].ic+' '+LURE[id].name:'').filter(Boolean).join(', ');
    return{ic:'🐟',sp:s.id,t:`Catch a ${s.n}`,h:`Lives at ${isle(s.loc)}. Try ${baits}, best ${PERIOD[s.t]||'any time'}.`}}
   case'release':return{ic:'🌊',t:`Release ${c.goal} fish`,h:'Choose 🌊 Release (or 📸 Photo) after a catch.'};
@@ -96,6 +96,8 @@ function rollover(){
  const D=S.daily,k=dayKey();
  if(k<=D.day&&D.list.length)return;   // same day — or the clock went backwards: keep the current list
  if(k<D.day)return;
+ // pay out yesterday's finished-but-unclaimed challenges first (D.day still names that day, so the bonus & streak count for it)
+ if(D.list.length){let paid=0;D.list.forEach((c,i)=>{if(!c.claimed&&c.prog>=c.goal&&claim(i))paid++});if(paid)setTimeout(()=>notify('📅 Your finished challenges from yesterday were paid out!','#7dffb0'),1200)}
  const g=gen(k);D.day=k;D.list=g.list;D.tier=g.tier;
  if(D.lastFull<k-1)D.streak=0;        // missed a day → streak starts over
  ver++;
@@ -177,11 +179,15 @@ function claim(i){
 }
 
 /* ---------------- HUD 📅 button ---------------- */
+// tip for a "big fish" challenge: long casts only help where deep-water fish live; otherwise name the island's biggest fish and its bait
+function bigHint(c){try{if(SPECIES.some(s=>s.loc===c.loc&&s.deep))return'Big fish like deeper water — try a long cast.';
+ const b=SPECIES.filter(s=>s.loc===c.loc&&!s.prot&&!s.cr&&s.max>c.lb).sort((a,x)=>x.max-a.max)[0],l=b&&LURE[b.lures[0]];
+ return b?'Try for a '+b.n+(l?' — use '+l.ic+' '+l.name:'')+'.':'Keep fishing — big ones are rare!'}catch(e){return'Keep fishing — big ones are rare!'}}
 let btn=null,booted=false,shownVer=-1;
 function makeBtn(){
  const menu=document.querySelector('#hud .menu');if(!menu||document.getElementById('btnDaily'))return;
  btn=document.createElement('button');btn.id='btnDaily';btn.type='button';btn.textContent='📅';btn.title='Daily challenges';btn.dataset.label='Daily challenges';btn.setAttribute('aria-label','Daily challenges');
- const help=document.getElementById('btnHelp');if(help&&help.parentNode===menu)menu.insertBefore(btn,help);else menu.appendChild(btn);
+ const goals=document.getElementById('btnGoals');if(goals&&goals.parentNode===menu)menu.insertBefore(btn,goals.nextSibling);else menu.appendChild(btn); // near the top, so it shows in the phone drop-down without scrolling
  btn.addEventListener('click',()=>{if(typeof openPanel==='function')openPanel('daily')});
 }
 function badge(){
@@ -192,6 +198,7 @@ function badge(){
 function css(){
  if(document.getElementById('dailyCss'))return;const st=document.createElement('style');st.id='dailyCss';
  st.textContent=`
+@media (max-width:820px){#hud .menu{max-height:calc(100dvh - var(--hud) - var(--safeT) - 14px);overflow-y:auto;overscroll-behavior:contain}}
 #btnDaily,#btnMenu{position:relative}
 #btnDaily.dDot::before,#btnMenu.dDot::before{content:'';position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:#ff4d4d;border:2px solid #0d2233;box-shadow:0 0 6px #ff4d4d;animation:dPing 1.4s ease-in-out infinite}
 @keyframes dPing{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
