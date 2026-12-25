@@ -157,19 +157,23 @@ UI_PANELS.shop={
 
 /* ---------- 🐟 Fish Market (sell the cooler) ---------- */
 function uiCoolerFish(){return S.cooler.filter(f=>SP[f.id])}
+// fish an active delivery job is waiting for: "Sell all" keeps them (the smallest ones that fill each job)
+function uiJobHold(){const hold=new Set();let act=[];try{act=(typeof Quests!=='undefined'&&Quests._st().active)||[]}catch(e){}
+ const need={};for(const q of act)if(q.type==='deliver'&&q.sp)need[q.sp]=(need[q.sp]||0)+(q.n||1);
+ for(const id in need){S.cooler.filter(f=>f.id===id).sort((a,b)=>a.w-b.w).slice(0,need[id]).forEach(f=>hold.add(f))}return hold}
 UI_PANELS.market={
- html(){const fish=uiCoolerFish(),cap=coolerCap(),tot=fish.reduce((a,f)=>a+fishValue(SP[f.id],f.w),0);
+ html(){const fish=uiCoolerFish(),cap=coolerCap(),hold=uiJobHold(),sell=fish.filter(f=>!hold.has(f)),tot=sell.reduce((a,f)=>a+fishValue(SP[f.id],f.w),0);
   const bonus=[S.biz.stall?`Market Stall Lv ${S.biz.stall} +${S.biz.stall*12}%`:'',S.extras.ice?'🧊 Slush ice +15%':''].filter(Boolean).join(' · ');
   const order=fish.map((f,i)=>({f,i:S.cooler.indexOf(f),v:fishValue(SP[f.id],f.w)})).sort((a,b)=>b.v-a.v);
   return uiHead(`🐟 Fish Market`,`Money: ${uiMoney()} · Prices <b>×${sellMult().toFixed(2)}</b>`)+
   `<p class="sub">${bonus?'Price bonus: '+bonus+'.':'Tip: upgrade your 🏢 Market Stall or buy 🧊 slush ice to get more for every fish.'}</p><div class="coolerBar"><span>🧊 <b>${COOLERS[Math.min(S.coolerLvl,COOLERS.length-1)].name}</b> · ${fish.length}/${cap} fish</span><div class="bar"><i style="width:${Math.min(100,fish.length/cap*100)}%;${fish.length>=cap?'background:var(--bad)':''}"></i></div></div>`+
   (fish.length?`<div class="fishList">${order.map(({f,i,v})=>{const s=SP[f.id];const gr=typeof grade==='function'?grade(s,f.w):null;
-   return`<div class="fishRow">${uiFishCv(s.id,120,56)}<div class="fInfo"><b>${esc(s.n)}</b><div><span class="pill r${s.r}">${RARITY[s.r]}</span>${gr?` <span class="pill ${gr[1]}">${gr[0]}</span>`:''}</div><small>${lbOz(f.w)}${typeof lenIn==='function'?' · '+lenIn(s,f.w)+' in':''}</small></div><div class="fSell"><b class="money">${fmt(v)}</b><button class="gold" data-sell="${i}">Sell</button></div></div>`}).join('')}</div>
-   <div class="pFoot"><button class="gold big" id="sellAll">💰 Sell all ${fish.length} fish for ${fmt(tot)}</button></div>`:
+   return`<div class="fishRow">${uiFishCv(s.id,120,56)}<div class="fInfo"><b>${esc(s.n)}</b><div><span class="pill r${s.r}">${RARITY[s.r]}</span>${gr?` <span class="pill ${gr[1]}">${gr[0]}</span>`:''}${hold.has(f)?' <span class="pill r3" title="Saved for a delivery job">📜 for a job</span>':''}</div><small>${lbOz(f.w)}${typeof lenIn==='function'?' · '+lenIn(s,f.w)+' in':''}</small></div><div class="fSell"><b class="money">${fmt(v)}</b><button class="gold" data-sell="${i}">Sell</button></div></div>`}).join('')}</div>
+   <div class="pFoot">${hold.size?`<p class="sub">📜 ${hold.size} fish saved for a delivery job — Sell all keeps them.</p>`:''}${sell.length?`<button class="gold big" id="sellAll">💰 Sell all ${sell.length} fish for ${fmt(tot)}</button>`:''}</div>`:
    `<div class="empty"><div class="big">🧊</div><p><b>Your cooler is empty!</b></p><p class="sub">Walk to a 🎣 fishing spot, catch something, and choose <b>🧊 Keep in cooler</b>. Then bring your catch back here to sell it.</p></div>`)},
  wire(el){
   el.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const f=S.cooler[+b.dataset.sell];if(!f)return;S.cooler.splice(+b.dataset.sell,1);const v=SP[f.id]?fishValue(SP[f.id],f.w):0;addMoney(v);SFX.buy();notify(`Sold ${SP[f.id]?SP[f.id].n:'fish'} +${fmt(v)}`,'#ffd84a');checkAch();uiRefresh()});
-  if($('sellAll'))$('sellAll').onclick=()=>{const fish=uiCoolerFish();const tot=fish.reduce((a,f)=>a+fishValue(SP[f.id],f.w),0);S.cooler=[];addMoney(tot);SFX.buy();if(tot>=100)setTimeout(SFX.win,150);notify(`💰 Sold ${fish.length} fish for ${fmt(tot)}!`,'#ffd84a');checkAch();uiRefresh()};
+  if($('sellAll'))$('sellAll').onclick=()=>{const hold=uiJobHold(),fish=uiCoolerFish().filter(f=>!hold.has(f));const tot=fish.reduce((a,f)=>a+fishValue(SP[f.id],f.w),0);S.cooler=S.cooler.filter(f=>hold.has(f));addMoney(tot);SFX.buy();if(tot>=100)setTimeout(SFX.win,150);notify(`💰 Sold ${fish.length} fish for ${fmt(tot)}!`,'#ffd84a');checkAch();uiRefresh()};
  }
 };
 
@@ -356,8 +360,8 @@ const ACH=[
  {id:'shop',ic:'🪝',n:'Shop Owner',d:'Open your bait & tackle shop in the 🏢 Office.',r:200,c:()=>S.biz.shop>=1},
  {id:'fleet',ic:'🚤',n:'Charter Captain',d:'Own 5 charter boats.',r:50000,c:()=>S.biz.boats>=5,p:()=>[S.biz.boats,5]},
  {id:'job1',ic:'❗',n:'Helping Hand',d:'Finish a job for one of the island locals.',r:200,c:()=>((S.quests||{}).done||0)>=1},
- {id:'job10',ic:'📜',n:'Hired Gun',d:'Finish 10 jobs for the locals.',r:8000,c:()=>((S.quests||{}).done||0)>=10,p:()=>[((S.quests||{}).done||0),10]},
- {id:'job25',ic:'🌟',n:'Local Legend',d:'Finish 25 jobs for the locals.',r:75000,c:()=>((S.quests||{}).done||0)>=25,p:()=>[((S.quests||{}).done||0),25]},
+ {id:'job10',ic:'📜',n:'Hired Gun',d:'Finish 10 jobs for the locals.',r:1500,c:()=>((S.quests||{}).done||0)>=10,p:()=>[((S.quests||{}).done||0),10]},
+ {id:'job25',ic:'🌟',n:'Local Legend',d:'Finish 25 jobs for the locals.',r:6000,c:()=>((S.quests||{}).done||0)>=25,p:()=>[((S.quests||{}).done||0),25]},
  {id:'champ',ic:'🥇',n:'Tournament Champ',d:'Win a tournament.',r:1000,c:()=>S.tourWins>=1},
  {id:'allspots',ic:'🗺️',n:'World Traveler',d:'Unlock every island.',r:250000,c:()=>Object.keys(S.unlocked).length>=LOCS.length,p:()=>[Object.keys(S.unlocked).length,LOCS.length]},
  {id:'mil',ic:'💰',n:'Millionaire',d:'Earn $1,000,000 in total.',r:0,c:()=>S.earned>=1e6}

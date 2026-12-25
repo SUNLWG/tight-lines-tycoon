@@ -187,10 +187,10 @@ const Ambience=(()=>{
    [[0,.38],[.58,.12],[.74,.34],[1.32,.38],[1.92,.44]].forEach(([s,d])=>{f.setValueAtTime(b*1.03,t+s);f.linearRampToValueAtTime(b*.96,t+s+d);blip(g,t+s,d,v,.05)});
    run([o],t,t+2.5,c.nodes);
   },
-  bell(t){ // harbor bell buoy rocking on the swell
-   const c=chain(R(-.7,.7),.35),b=R(330,370),list=[];
-   [[1,.022],[2.76,.011],[5.4,.005]].forEach(([r,v],i)=>{const gg=A.createGain();gg.gain.value=0;gg.connect(c.g);c.nodes.push(gg);const o=osc('sine',gg,c.nodes);o.frequency.value=b*r;list.push(o);
-    const hit=s=>{gg.gain.setValueAtTime(v,s);gg.gain.exponentialRampToValueAtTime(.0003,s+2.6/(1+i*.6))};hit(t);if(Math.random()<.5)hit(t+R(.8,1.2))});
+  bell(t){ // harbor bell buoy rocking on the swell (each strike is its own voice, so a double strike rings twice)
+   const c=chain(R(-.7,.7),.35),b=R(330,370),list=[],hits=[t];if(Math.random()<.5)hits.push(t+R(.8,1.2));
+   hits.forEach((s,h)=>[[1,.022],[2.76,.011],[5.4,.005]].forEach(([r,v],i)=>{const gg=A.createGain();gg.gain.value=0;gg.connect(c.g);c.nodes.push(gg);const o=osc('sine',gg,c.nodes);o.frequency.value=b*r;list.push(o);
+    gg.gain.setValueAtTime(v*(h?.8:1),s);gg.gain.exponentialRampToValueAtTime(.0003,s+2.6/(1+i*.6))}));
    c.g.gain.setValueAtTime(1,t);run(list,t,t+4.2,c.nodes);
   }
  };
@@ -272,7 +272,7 @@ const Ambience=(()=>{
   list[0].onended=()=>{voices--;nodes.forEach(n=>{try{n.disconnect()}catch(e){}})};
  }
  function thump(t,f,v){ // soft heartbeat for fights (lub-dub)
-  [[0,v],[.17,v*.6]].forEach(([d,vv])=>{const g=A.createGain();g.gain.value=0;g.connect(G.pulse);const o=A.createOscillator();o.type='sine';o.connect(g);
+  [[0,v],[.17,v*.6]].forEach(([d,vv])=>{const g=A.createGain();g.gain.value=0;g.connect(G.pulse);const o=A.createOscillator();o.type='triangle';o.connect(g);
    const s=t+d;o.frequency.setValueAtTime(f*1.25,s);o.frequency.exponentialRampToValueAtTime(f,s+.08);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vv,s+.012);g.gain.setTargetAtTime(0,s+.03,.07);
    o.start(s);o.stop(s+.45);voices++;o.onended=()=>{voices--;try{o.disconnect();g.disconnect()}catch(e){}}});
  }
@@ -282,7 +282,7 @@ const Ambience=(()=>{
   if(s===4&&T.bass2){mNote('bass',chordNotes(T,bar)[0]-12,t,beat*1.5,.045)}
   if(ch>='0'&&ch<='9'){let n=1;while(str[s+n]==='-')n++;const lv={pluck:.05,bell:.036,flute:.034}[T.lead]*(T.soft||1);mNote(T.lead,T.mel+T.sc[+ch],t,n*e,lv)}
   if(T.arp&&(s===2||s===6)){const cn=chordNotes(T,bar);mNote('pluck',cn[s===2?1:2]+12,t,e,.018)}
-  if(fighting()&&s%2===0)thump(t,mf(T.key-24),.11);
+  if(fighting()&&s%2===0)thump(t,mf(T.key-12),.09);
  }
  function music(){
   const want=!!S.music;
@@ -340,6 +340,7 @@ const Ambience=(()=>{
    if(a.state==='suspended'&&mySusp&&on()){mySusp=false;a.resume().catch(()=>{})}
    return}
   if(!on()){
+   if(mySusp){mySusp=false;offT=0} // something (an SFX) woke the context up again: let the idle timer suspend it again
    if(mOn){mOn=false;ramp(G.m.gain,0,.08)}
    offT+=dt;if(offT>1.5&&Object.keys(beds).length)killAll();
    if(offT>2.5&&!mySusp&&!S.sound){mySusp=true;MU.tune=null;a.suspend().catch(()=>{})} // idle: stop the audio thread (core's ac() resumes it on the next SFX)

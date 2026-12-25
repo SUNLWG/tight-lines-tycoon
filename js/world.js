@@ -281,7 +281,7 @@ pond(){
  // NPCs
  npc('Bucky Shoals',20.6,18.2,{mode:'fish',dir:'u',bob:[20.4,15.6],tipSpot:'pond_dock'});
  npc('Minnow Mike',18.5,26.6,{mode:'wander',r:3});
- npc('Skeeter Jones',38,29.4,{mode:'fish',dir:'d',bob:[38.6,32.2]});
+ npc('Skeeter Jones',36.5,26.5,{mode:'fish',dir:'d',bob:[38.2,29]});
  reserveCorridors();
  scatter('oak',26,4,3,44,32,[GRASS],{space:2.4});
  scatter('pine',6,24,2,44,8,[GRASS],{space:2.6});
@@ -1014,7 +1014,9 @@ function onTap(e){
  const w=screenToWorld(e.clientX,e.clientY);
  // tapped an interaction target (building, board, spot marker, dock)?
  let target=null;
- for(const it of M.inter){
+ // an angler with a job mark: the hit box reaches up to the ! / ? over their head, and beats buildings & spots
+ if(questsOn())for(const n of M.npcs){if(npcMark(n)&&Math.abs(w.x-n.x)<TS*.6&&w.y>n.y-TS*2.7&&w.y<n.y+TS*.25){target=npcInter(n);break}}
+ if(!target)for(const it of M.inter){
   let hit=Math.hypot(w.x-it.x,w.y-it.y)<it.r+TS*.4;
   if(it.b){const b=it.b,bw=b.w,bh=b.h||TS;if(w.x>=b.x-6&&w.x<=b.x+bw+6&&w.y>=b.y-TS&&w.y<=b.y+bh+TS*.3)hit=true}
   if(it.spot&&Math.hypot(w.x-it.spot.wx,w.y-it.spot.wy)<TS*1.3)hit=true;
@@ -1120,7 +1122,8 @@ function update(dt){
  }
  // interactions
  let best=null,bd=1e9;for(const it of M.inter){const d=Math.hypot(P.x-it.x,P.y-it.y);if(d<it.r&&d<bd){bd=d;best=it}}
- if(!best)best=nearNpcInter();   // buildings & spots win over NPCs
+ // buildings & spots win over plain NPCs, but an angler with a job mark (! or ?) wins when you're closer to them
+ {const ni=nearNpcInter();if(ni){const nd=Math.hypot(P.x-ni.x,P.y-ni.y);if(!best||(npcMark(ni.n)&&nd<bd))best=ni}}
  curInter=best;setPrompt(inputOK()?best:null);
  updNpcs(dt);updLife(dt);updCam(dt,false);
 }
@@ -1406,7 +1409,7 @@ function drawQMark(c,x,y,mk,t){
 function wrap(c,text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(c.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w}else cur=tst}if(cur)lines.push(cur);return lines}
 function drawBubble(c,n,t){
  const[sx,sy]=toScr(n.x,n.y-TS*1.35),maxW=Math.min(300,vw-40);
- const mk=npcMark(n);let hook=null;if(mk&&typeof Quests.hook==='function')try{hook=Quests.hook(M.id,n.name,touchDev())}catch(e){}
+ const mk=npcMark(n);let hook=null;if(mk&&curInter&&curInter.n===n&&typeof Quests.hook==='function')try{hook=Quests.hook(M.id,n.name,touchDev())}catch(e){}
  c.font='15px system-ui,-apple-system,"Segoe UI",sans-serif';const lines=wrap(c,hook||n.lines[n.tip%n.lines.length],maxW-24);
  c.font='bold 15px system-ui,sans-serif';const nameW=c.measureText(n.name).width;
  c.font='15px system-ui,sans-serif';const w=Math.min(maxW,Math.max(nameW+24,...lines.map(l=>c.measureText(l).width+24))),lh=20,h=30+lines.length*lh;
@@ -1496,5 +1499,5 @@ function isBusy(){return!!travel}
 
 return{init,load,update,draw,travelTo,isBusy,
  // debugging helpers (not part of the game contract)
- _dbg:{build,maps,player:P,get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
+ _dbg:{build,maps,player:P,boxFree,get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
 })();

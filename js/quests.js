@@ -132,7 +132,7 @@ function goodLure(loc,s){
 function gen(loc,name){
  const Q=st(),P=pool(loc);if(!P.length)return null;
  const act=Q.active,actT={},actSp={};act.forEach(q=>{actT[q.type]=(actT[q.type]||0)+1;if(q.sp)actSp[q.sp]=1});
- const timeP=P.filter(s=>PER[s.t]),keepP=P.filter(s=>!s.cr),spots=SPOTS.filter(s=>s.loc===loc);
+ const timeP=P.filter(s=>PER[s.t]),keepP=P.filter(s=>!s.cr&&s.id!=='cuda'),spots=SPOTS.filter(s=>s.loc===loc);
  const types=[['catch',3],['big',3],['spot',spots.length?2:0],['time',timeP.length?2:0],['release',1.4],['deliver',keepP.length?2.4:0]];
  const type=wpick(types,t=>t[1]*(actT[t[0]==='big'?'catch':t[0]]?.35:1))[0];
  const spW=s=>Math.pow(RW[s.r]||1,.6)*(actSp[s.id]?.3:1);
@@ -306,6 +306,7 @@ function update(dt){
 function mark(loc,name){
  const Q=st(),k=keyOf(loc,name),a=Q.active.find(q=>q.key===k);
  if(a)return isDone(a)?'?':'';
+ if(Q.active.length>=MAX)return''; // job log is full: don't wave new jobs at the player
  if(Q.offers[k])return'!';
  if((Q.cool[k]||0)<=Date.now()){const o=gen(loc,name);if(o){Q.offers[k]=o;return'!'}}
  return'';
