@@ -1,0 +1,106 @@
+/* =====================================================================
+   Tight Lines Tycoon — full-screen fishing view (owner: js/fishing.js)
+   #fishView fills the window; the canvas scene sits underneath a
+   "Leave spot" button (top-left, below the 56px HUD bar) and a
+   translucent controls bar floating over the bottom.
+   ===================================================================== */
+#fishView{position:fixed;inset:0;z-index:2;overflow:hidden;background:#0a1a2a;
+ overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#fishView.hidden{display:none}
+#fishView canvas#scene{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:0;
+ touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+
+/* ---- leave button ---- */
+#fishView #leaveBtn{position:absolute;z-index:4;left:calc(10px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));
+ min-height:46px;padding:10px 16px;border-radius:999px;font:800 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ color:#fff;background:rgba(8,26,42,.8);border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 14px rgba(0,0,0,.35);
+ -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer;white-space:nowrap}
+#fishView #leaveBtn:hover{background:rgba(20,52,80,.92)}
+#fishView #leaveBtn.busy{opacity:.45;cursor:not-allowed}
+
+/* ---- controls bar ---- */
+#fishView #fishCtl{position:absolute;z-index:4;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));
+ bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:1180px;
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,320px);grid-template-areas:"row act" "gear act" "tip tip";
+ gap:6px 16px;align-items:center;padding:10px 14px;border-radius:18px;
+ background:rgba(7,24,40,.76);border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 28px rgba(0,0,0,.4);
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#eaf4fb;font-size:15px;line-height:1.35;touch-action:manipulation}
+#fishCtl .ctlRow{grid-area:row;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-width:0}
+#fishCtl label{display:flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap}
+#fishCtl select{width:15em;max-width:60vw;min-height:42px;font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;
+ background:#0f2638;color:#eaf4fb;border:1px solid #2c587a;cursor:pointer}
+#fishCtl select:disabled{opacity:.6;cursor:not-allowed}
+#fishCtl input[type=range]{width:140px;height:30px;margin:0;accent-color:#ffc94a;cursor:pointer}
+#fishCtl input[type=checkbox]{width:22px;height:22px;accent-color:#ffc94a}
+#fishCtl #dragTxt{display:inline-block;min-width:11.5em;font-weight:500;font-size:14px}
+#fishCtl #dragTxt b{color:#ffc94a}
+#fishCtl #dragTxt small{color:#ffb3b3;font-size:13px}
+#fishCtl #digBtn{min-height:42px;padding:8px 14px;border:0;border-radius:10px;background:#5b3f22;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#fishCtl #digBtn:hover{filter:brightness(1.15)}
+#fishView #actBtn{grid-area:act;align-self:stretch;min-height:64px;padding:10px 14px;border:0;border-radius:14px;
+ font:900 21px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.3px;color:#fff;
+ background:linear-gradient(#2f8ddb,#1d63a8);box-shadow:0 4px 0 #134a80,0 6px 16px rgba(0,0,0,.35);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#fishView #actBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #134a80,0 3px 10px rgba(0,0,0,.35)}
+#fishView #actBtn.hook{background:linear-gradient(#3ad17a,#1f9a52);box-shadow:0 4px 0 #13693a,0 0 22px rgba(80,255,150,.6);animation:fishPulse .45s ease-in-out infinite alternate}
+#fishView #actBtn.reel{background:linear-gradient(#ff9f43,#d9731a);box-shadow:0 4px 0 #9a4f0f,0 6px 16px rgba(0,0,0,.35)}
+@keyframes fishPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+#fishCtl #gearLine{grid-area:gear;color:#9fc0d6;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fishCtl #tip{grid-area:tip;color:#cfe3f0;font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#fishCtl #tip b{color:#ffc94a}
+#fishView .hidden{display:none!important}
+
+/* phones / narrow windows: one column, button full width */
+@media (max-width:700px){
+ #fishView #fishCtl{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"row" "act" "gear" "tip";gap:6px;padding:8px 10px;border-radius:16px}
+ #fishCtl .ctlRow{gap:6px 12px}
+ #fishCtl .ctlRow>label:first-child{order:0}
+ #fishCtl #digBtn{order:1}
+ #fishCtl .ctlRow>label:nth-child(2){order:2}
+ #fishCtl #leaderWrap{order:3}
+ #fishCtl .ctlRow>label:first-child{flex:1 1 auto;min-width:0}
+ #fishCtl select{width:auto;flex:1 1 auto;min-width:0;max-width:none}
+ #fishCtl input[type=range]{width:110px}
+ #fishCtl #dragTxt{min-width:10.5em}
+ #fishView #actBtn{min-height:58px;font-size:20px}
+ #fishCtl #gearLine{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #fishView #leaveBtn{left:8px;padding:10px 13px;font-size:15px}
+}
+/* short landscape screens (phones on their side): keep the scene visible */
+@media (max-height:560px) and (min-width:701px){
+ #fishView #fishCtl{bottom:6px;padding:6px 12px;gap:4px 12px;grid-template-columns:minmax(0,1fr) minmax(170px,230px);grid-template-areas:"row act" "gear act"}
+ #fishCtl #tip{display:none}
+ #fishCtl .ctlRow{gap:6px 12px}
+ #fishCtl select{width:11.5em;min-height:42px}
+ #fishCtl input[type=range]{width:90px}
+ #fishCtl #dragTxt{min-width:9.5em}
+ #fishCtl #digBtn{padding:8px 11px}
+ #fishCtl #digBtn span{display:none}
+ #fishView #actBtn{min-height:52px;font-size:18px}
+}
+@media (max-height:430px) and (min-width:701px){
+ #fishCtl #gearLine{display:none}
+}
+
+/* ---- catch pop-up (rendered inside the shared #modal by showCatch) ---- */
+.catchPop{display:flex;flex-direction:column}
+.catchPop canvas#catchCv{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#0b2c48;border-radius:12px;margin:10px 0}
+/* short screens: action buttons right under the picture, details below */
+@media (max-height:600px){
+ .catchPop h2{margin:0 0 4px}
+ .catchPop canvas#catchCv{max-height:30vh;margin:6px 0}
+ .catchPop .catchInfo{order:5;margin-top:10px}
+ .catchPop .catchBtns{margin-top:4px}
+}
+.catchPop .catchVal{color:#ffc94a}
+.catchPop .catchWarn{color:#ff8a8a;margin:8px 0}
+.catchBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.catchBtns button{flex:1 1 150px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ padding:10px 12px;border:0;border-radius:12px;color:#fff;font-weight:800;font-size:16.5px;cursor:pointer}
+.catchBtns button small{font-weight:600;font-size:13px;opacity:.92}
+.catchBtns .cKeep{background:linear-gradient(#36b3d9,#1c7fa6)}
+.catchBtns .cRel{background:linear-gradient(#36b36b,#22804a)}
+.catchBtns .cAq{background:linear-gradient(#7b5cd6,#5a3fae)}
+.catchBtns button:disabled{background:#3a4b5a;color:#c8d4de;opacity:.7;cursor:not-allowed}
+.catchWhy{margin-top:8px;font-size:14px;color:#ffd6a0}
