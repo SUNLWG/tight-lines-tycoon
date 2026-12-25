@@ -1017,7 +1017,7 @@ function onTap(e){
  // tapped an edge arrow? walk to what it points at
  for(const h of ptrHits)if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<34){target=h.it;break}
  // an angler with a job mark: the hit box reaches up to the ! / ? over their head, and beats buildings & spots
- if(questsOn())for(const n of M.npcs){if(npcMark(n)&&Math.abs(w.x-n.x)<TS*.6&&w.y>n.y-TS*2.7&&w.y<n.y+TS*.25){target=npcInter(n);break}}
+ if(!target&&questsOn())for(const n of M.npcs){if(npcMark(n)&&Math.abs(w.x-n.x)<TS*.6&&w.y>n.y-TS*2.7&&w.y<n.y+TS*.25){target=npcInter(n);break}}
  if(!target)for(const it of M.inter){
   let hit=Math.hypot(w.x-it.x,w.y-it.y)<it.r+TS*.4;
   if(it.b){const b=it.b,bw=b.w,bh=b.h||TS;if(w.x>=b.x-6&&w.x<=b.x+bw+6&&w.y>=b.y-TS&&w.y<=b.y+bh+TS*.3)hit=true}
@@ -1147,7 +1147,7 @@ function updNpcs(dt){
   if(n.talk&&d>3.2*TS){n.talk=false;n.tip=(n.tip+1)%n.lines.length}
   n.moving=false;
   if(n.mode==='wander'){
-   if(d<2.4*TS){n.dir=faceTo(P.x-n.x,P.y-n.y);continue}
+   if(d<2.4*TS||(P.auto&&P.auto.n===n)){n.dir=faceTo(P.x-n.x,P.y-n.y);continue} // near you, or you are walking over to talk: wait for you
    n.wt-=dt;
    if(n.tx===undefined||n.wt<0&&Math.hypot(n.tx-n.x,n.ty-n.y)<4){if(n.wt<0){n.wt=2+Math.random()*4;const a=Math.random()*6.28,r=(n.r||3)*TS*Math.random();n.tx=n.hx+Math.cos(a)*r;n.ty=n.hy+Math.sin(a)*r;if(blockedAt(n.tx,n.ty)){n.tx=n.x;n.ty=n.y}}}
    const dx=n.tx-n.x,dy=n.ty-n.y,l=Math.hypot(dx,dy);
@@ -1436,14 +1436,15 @@ function drawPointer(c,t,it,ic,col){
  const[sx,sy]=toScr(it.x,it.y-TS*1.6);
  if(sx>20&&sx<vw-20&&sy>HUD_H+20&&sy<vh-20){const b=Math.abs(Math.sin(t*4))*8;c.fillStyle='#ffd23f';c.strokeStyle='#6b3a00';c.lineWidth=2;c.beginPath();c.moveTo(sx,sy+b);c.lineTo(sx-12,sy-14+b);c.lineTo(sx-5,sy-14+b);c.lineTo(sx-5,sy-30+b);c.lineTo(sx+5,sy-30+b);c.lineTo(sx+5,sy-14+b);c.lineTo(sx+12,sy-14+b);c.closePath();c.fill();c.stroke();return}
  // off-screen: arrow at the screen edge
- const cx=vw/2,cy=(vh+HUD_H)/2,dx=sx-cx,dy=sy-cy,a=Math.atan2(dy,dx),k=Math.min((vw/2-36)/Math.max(1,Math.abs(dx)),((vh-HUD_H)/2-36)/Math.max(1,Math.abs(dy))),ex=cx+dx*k,ey=cy+dy*k;
+ const cx=vw/2,cy=(vh+HUD_H)/2,dx=sx-cx,dy=sy-cy,a=Math.atan2(dy,dx),k=Math.min((vw/2-36)/Math.max(1,Math.abs(dx)),((vh-HUD_H)/2-36)/Math.max(1,Math.abs(dy))),ex=cx+dx*k;let ey=cy+dy*k;
+ {const R=M.mmRect;if(R&&ex>R.x-30&&ex<R.x+R.w+30&&ey<R.y+R.h+30)ey=R.y+R.h+30} // keep the arrow clear of the minimap
  ptrHits.push({x:ex,y:ey,it});c.save();c.translate(ex,ey);c.fillStyle=col;ell(c,0,0,24,24);c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
  c.font='18px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(ic,0,1);c.rotate(a);c.fillStyle='#fff';c.beginPath();c.moveTo(34,0);c.lineTo(24,-8);c.lineTo(24,8);c.closePath();c.fill();c.restore();c.textBaseline='alphabetic';
 }
 function drawMinimap(c,t){
  if(!M.mini)return;const small=vw<560||vh<500,sc=small?2:3,w=M.w*sc,h=M.h*sc,y=HUD_H+8;let x=vw-w-10;
- const L=LOC[M.id],lab=L.icon+' '+L.name+(vw<600?'  '+clockTxt().split(' · ')[1]+' '+(WX[S.weather]||WX.sun).ic:'');/* phones: the HUD clock chip is scrolled off screen, so show the time here */c.font='bold 12px system-ui,sans-serif';const tw=c.measureText(lab).width+12,bw=Math.max(w+8,tw),bx=vw-bw-6-safeIns().r;
- x=bx+(bw-w)/2;c.save();c.globalAlpha=.92;c.fillStyle='rgba(8,24,38,.75)';rr(c,bx,y-4,bw,h+26,10);c.fill();
+ const L=LOC[M.id],lab=L.icon+' '+L.name+((vw<600||vh<500)?'  '+clockTxt().split(' · ')[1]+' '+(WX[S.weather]||WX.sun).ic:'');/* phones: the HUD clock chip is scrolled off screen, so show the time here */c.font='bold 12px system-ui,sans-serif';const tw=c.measureText(lab).width+12,bw=Math.max(w+8,tw),bx=vw-bw-6-safeIns().r;
+ M.mmRect={x:bx,y:y-4,w:bw,h:h+26};x=bx+(bw-w)/2;c.save();c.globalAlpha=.92;c.fillStyle='rgba(8,24,38,.75)';rr(c,bx,y-4,bw,h+26,10);c.fill();
  c.save();rr(c,x,y,w,h,6);c.clip();c.imageSmoothingEnabled=false;c.drawImage(M.mini,x,y,w,h);c.imageSmoothingEnabled=true;
  const f=sc/TS;
  for(const it of M.inter){c.fillStyle=it.kind==='spot'?'#3df2ff':it.kind==='dock'?'#ffffff':'#ffd23f';ell(c,x+it.x*f,y+it.y*f,sc*.9+1,sc*.9+1);c.fill()}

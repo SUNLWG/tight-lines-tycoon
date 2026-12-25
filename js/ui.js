@@ -109,7 +109,7 @@ function openPanel(kind,keepScroll){
  const P=UI_PANELS[kind];if(!P)return;
  if(uiFishOn()&&kind!=='help'){notify('Not now — you have a fish on! 🎣','#ffb3b3');return}
  const y=keepScroll&&uiPanel===kind?$('mbox').scrollTop:0;
- openModal(P.html(),{wide:P.wide!==false,panel:kind,cls:'p-'+kind,onClose:P.onClose});
+ openModal(P.html(),{wide:P.wide!==false,panel:kind,cls:'p-'+kind,onClose:P.onClose,backdrop:P.backdrop});
  const body=$('mbox');uiPaint(body);if(P.wire)P.wire(body);body.scrollTop=y;
  uiLive();
 }
@@ -212,8 +212,8 @@ UI_PANELS.office={
  html(){const b=S.biz,c=uiBizCosts(),nLoc=Object.keys(S.unlocked).length;const rm=repMult();
   return uiHead(`🏢 Your Fishing Business`,`Money: ${uiMoney()} · Income <b class="good">${uiRate(income())}/s</b> · ⭐ bonus ×${rm.toFixed(2)}`)+
   `<p class="sub">Your businesses earn money all the time — even while you’re away (at half speed, for up to 4 hours). ⭐ Reputation boosts all of it!</p>${/* hook: trophy room button (js/trophy.js) */typeof Trophy!=='undefined'?Trophy.officeBtn():''}<div class="grid">
-  <div class="card"><h4>🪝 Bait & Tackle Shop — Lv ${b.shop}</h4><div class="d">Sells bait to other anglers. Each level also gives you 5% off bait & lures (up to 50%).<br><b>Earns ${fmt(bizShopInc()*rm)}/s</b></div><div class="row"><span class="price">${fmt(c.shop)}</span>${uiBuyBtn(b.shop?'Upgrade':'Open shop',c.shop,'data-biz="shop"')}</div></div>
-  <div class="card ${S.unlocked.lake?'':'locked'}"><h4>🚤 Charter Fleet — ${b.boats} boat${b.boats===1?'':'s'}</h4><div class="d">Hire captains to guide customers. Each boat earns more for every island you’ve unlocked (${nLoc}).${S.unlocked.lake?'':'<br><b>Unlock 🌲 Big North Lake first.</b>'}<br><b>Earns ${fmt(bizBoatInc()*rm)}/s</b></div><div class="row"><span class="price">${b.boats>=10?'Max fleet':fmt(c.boat)}</span>${!S.unlocked.lake||b.boats>=10?'<button disabled>Hire boat</button>':uiBuyBtn('Hire boat',c.boat,'data-biz="boat"')}</div></div>
+  <div class="card"><h4>🪝 Bait & Tackle Shop — Lv ${b.shop}</h4><div class="d">Sells bait to other anglers. Each level also gives you 5% off bait & lures (up to 50%).<br><b>Earns ${uiRate(bizShopInc()*rm)}/s</b></div><div class="row"><span class="price">${fmt(c.shop)}</span>${uiBuyBtn(b.shop?'Upgrade':'Open shop',c.shop,'data-biz="shop"')}</div></div>
+  <div class="card ${S.unlocked.lake?'':'locked'}"><h4>🚤 Charter Fleet — ${b.boats} boat${b.boats===1?'':'s'}</h4><div class="d">Hire captains to guide customers. Each boat earns more for every island you’ve unlocked (${nLoc}).${S.unlocked.lake?'':'<br><b>Unlock 🌲 Big North Lake first.</b>'}<br><b>Earns ${uiRate(bizBoatInc()*rm)}/s</b></div><div class="row"><span class="price">${b.boats>=10?'Max fleet':fmt(c.boat)}</span>${!S.unlocked.lake||b.boats>=10?'<button disabled>Hire boat</button>':uiBuyBtn('Hire boat',c.boat,'data-biz="boat"')}</div></div>
   <div class="card"><h4>🐟 Fish Market Stall — Lv ${b.stall}</h4><div class="d">Sell your catch straight to restaurants. +15% sell price per level.<br><b>Sell prices ×${sellMult().toFixed(2)}</b></div><div class="row"><span class="price">${b.stall>=10?'Max':fmt(c.stall)}</span>${b.stall>=10?'<button disabled>Upgrade</button>':uiBuyBtn('Upgrade',c.stall,'data-biz="stall"')}</div></div>
   ${uiAqCard()}</div>
   <h3>📊 Your stats</h3><div class="statGrid"><div><b>${fmt(S.earned)}</b><small>total earned</small></div><div><b>${uiNum(S.catches)}</b><small>fish caught</small></div><div><b>${uiNum(S.releases)}</b><small>released</small></div><div><b>${uiNum(S.lost)}</b><small>got away</small></div><div><b>${Object.keys(S.dex).length}/${SPECIES.length}</b><small>species</small></div><div><b>${S.tourWins}</b><small>tournaments won</small></div><div><b>${Object.keys(S.records).length}</b><small>world records</small></div></div>`},
@@ -288,7 +288,7 @@ async function uiEnterTour(t){
  S.money-=t.fee;
  S.tourNext=S.tourNext||{};S.tourNext[t.id]=Date.now()+180000+TOUR_COOLDOWN;
  S.tour={id:t.id,name:t.name,loc:t.loc,sp:t.sp,n:t.n,bag:[],end:Date.now()+180000,rivals:uiTourRivals(t)};
- const day0=Math.floor(S.time/1440);S.time=day0*1440+t.hr*60+(hour()>t.hr?1440:0);const day=Math.floor(S.time/1440)+1;if(day!==S.day){S.day=day;S.daySp={}}
+ const day0=Math.floor(S.time/1440);S.time=day0*1440+t.hr*60+(hour()>t.hr?1440:0);const day=Math.floor(S.time/1440)+1;if(day!==S.day){S.day=day} // the jump to start time is a shortcut: keep today's catches so a Grand Slam in progress isn't lost
  if(typeof resetDecor==='function')try{resetDecor()}catch(e){}
  if(uiPanel==='board')closeModal();
  SFX.win();notify('🏆 '+t.name+' — GO! You have 3 minutes!','#ffd84a');
@@ -317,7 +317,7 @@ function tourEnd(){const T=S.tour;if(!T)return;const def=TOURS.find(x=>x.id===T.
  addMoney(prize+refund);S.rep+=rep;if(place===1&&mine>0)S.tourWins++;checkAch();updTop();
  notify('🏆 Time’s up! Weigh-in time…','#ffd84a');
  uiWhenFree(()=>{openModal(`<h2>🏆 ${esc(def.name)} — Weigh-in!</h2><table class="weigh"><tr><th>#</th><th>Angler</th><th>Bag weight</th></tr>${all.map((a,i)=>`<tr class="${a.me?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${a.me?'⭐ You':esc(a.name)}</td><td>${lbOz(a.w)}</td></tr>`).join('')}</table>
-  <p class="result">${place===1&&mine>0?'🥇 YOU WON!':place<=3&&mine>0?(place===2?'🥈 Second place!':'🥉 Third place!'):'No prize this time — keep practicing!'}${refund?' The captains refunded half your entry fee (<b class="money">'+fmt(refund)+'</b>) because no target fish bit.':''} ${prize?'You earned <b class="money">'+fmt(prize)+'</b> and +'+rep+' ⭐':''}</p><div class="btns"><button class="buy" id="mClose">OK</button></div>`);
+  <p class="result">${place===1&&mine>0?'🥇 YOU WON!':place<=3&&mine>0?(place===2?'🥈 Second place!':'🥉 Third place!'):'No prize this time — keep practicing!'}${refund?' The captains refunded half your entry fee (<b class="money">'+fmt(refund)+'</b>) because you didn’t weigh in a fish.':''} ${prize?'You earned <b class="money">'+fmt(prize)+'</b> and +'+rep+' ⭐':''}</p><div class="btns"><button class="buy" id="mClose">OK</button></div>`);
   if(prize)SFX.win();$('mClose').onclick=()=>{closeModal();if(typeof F!=='undefined'&&F.st==='result'&&!uiIsOpen())F.st='idle'}});
 }
 
@@ -402,7 +402,7 @@ function uiWireSaveCode(){const box=$('saveBox'),ta=$('saveTxt'),msg=$('saveMsg'
 
 /* ---------- first-run intro: 3 short cards (the full guide stays under ❓) ---------- */
 let uiIntroStep=0;
-UI_PANELS.intro={wide:false,
+UI_PANELS.intro={wide:false,backdrop:false,
  html(){const touch=typeof isTouch!=='undefined'&&isTouch,k=s=>'<span class="kbd">'+s+'</span>';
   const cards=[
    ['🚶','Walk around the island',touch?'Tap where you want to go, or drag the <b>joystick</b> in the bottom-left corner.':'Walk with '+k('W')+k('A')+k('S')+k('D')+' or the arrow keys — or click where you want to go.'],
@@ -460,7 +460,7 @@ function updTop(){
  const n=S.cooler.length,cap=coolerCap();const cc=$('sCooler');cc.textContent='🧊 '+n+'/'+cap;cc.classList.toggle('full',n>=cap);
  const lk=$('sLucky');lk.classList.toggle('hidden',!(S.lucky>0));if(S.lucky>0)lk.textContent='🍀 '+uiMMSS(S.lucky);
  const tc=$('sTour');tc.classList.toggle('hidden',!S.tour);if(S.tour){const T=S.tour;const pl=uiTourPlace();tc.textContent=`🏆 ${uiMMSS((T.end-Date.now())/1000)} · ${pl?['🥇','🥈','🥉'][pl.place-1]||'#'+pl.place:''} ${T.bag.length}/${T.n}${T.loc!==S.loc?' · go to '+LOC[T.loc].icon:''}`;tc.classList.toggle('hurry',T.end-Date.now()<30000)}
- $('sIncome').textContent='+'+fmt(income())+'/s';$('sClock').textContent=clockTxt();
+ $('sIncome').textContent='+'+uiRate(income())+'/s';$('sClock').textContent=clockTxt();
  const wx=WX[S.weather]||WX.sun;$('sWeather').textContent=wx.ic+' '+wx.n;
  $('btnSound').textContent=S.sound?'🔊':'🔇';
  uiLive();
@@ -510,12 +510,12 @@ function uiBoot(){
   notify(fish.length?`🧊 ${fish.length}/${coolerCap()} fish worth about ${fmt(v)} — sell them at the 🐟 Fish Market`:'🧊 Your cooler is empty — go catch something!','#9fe7ff')};
  $('sLucky').onclick=()=>notify('🍀 Lucky for '+uiMMSS(S.lucky)+' — rare fish bite twice as often!','#7dffb0');
  $('sTour').onclick=()=>{if(S.tour)notify(`🏆 ${S.tour.name}: ${uiTourStatus()}`,'#ffd84a')};
- $('sIncome').onclick=()=>notify(`🏢 Your business earns ${fmt(income())} every second`,'#7dffb0');
+ $('sIncome').onclick=()=>notify(`🏢 Your business earns ${uiRate(income())} every second`,'#7dffb0');
  ['sMoney','sRep','sCooler','sLucky','sTour','sIncome'].forEach(id=>$(id)&&$(id).classList.add('tap'));
  // modal: backdrop click + Esc (captured first so the fishing view doesn't also treat Esc as "leave spot")
  let downOnBackdrop=false;
  $('modal').addEventListener('pointerdown',e=>{downOnBackdrop=e.target===$('modal')});
- $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&downOnBackdrop&&uiOpts.closable)closeModal();downOnBackdrop=false});
+ $('modal').addEventListener('click',e=>{if(e.target===$('modal')&&downOnBackdrop&&uiOpts.closable&&uiOpts.backdrop!==false)closeModal();downOnBackdrop=false});
  addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.code!=='Escape')return;
   if($('hud').classList.contains('menuOpen')){uiMenu(false);e.preventDefault();e.stopPropagation();return}
   if(uiIsOpen()){e.preventDefault();e.stopPropagation();if(uiOpts.closable)closeModal()}},true);

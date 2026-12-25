@@ -125,7 +125,7 @@ function land(){
  let record=false;if(f.w>f.s.rec&&f.w>(S.records[f.s.id]||0)){record=true;S.records[f.s.id]=f.w}
  if(S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(f.s.id))tourAdd(f.s,f.w);
  // light-tackle bonus: a fish heavier than your line's breaking strength (like the real line-class records)
- let lt=null;{const test=(gear('line')||{}).test;if(test&&f.w>test){const x=Math.min(3,.5*f.w/test);lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
+ let lt=null;{const test=(gear('line')||{}).test;if(test&&f.w>2*test&&!f.s.prot&&fishValue(f.s,f.w)>0){const x=Math.min(1,.25*(f.w/test-1));lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
  checkAch();showCatch(f.s,f.w,{first,pb,record,lt});F.fight=null;setAct();
 }
 
@@ -192,12 +192,12 @@ function bodyPath(c,hx,H,sh){
 function catchScale(x,s,w){const Lin=lenIn(s,w),bw=136,bh=66,bx=460-bw-6,by=200-bh-6,KID=54;
  x.save();x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,10):x.rect(bx,by,bw,bh);x.fill();
  x.fillStyle='#cfe6f5';x.font='bold 10px system-ui,sans-serif';x.textAlign='left';x.fillText('📏 vs. you',bx+8,by+13);
- const ppi=Math.min((bh-24)/KID,(bw-36)/Math.max(Lin,1)),gy=by+bh-6,kh=KID*ppi,kx=bx+12;
+ const tl=s.bill?1.45:1.2,ppi=Math.min((bh-24)/KID,(bw-36)/Math.max(Lin,1)),gy=by+bh-6,kh=KID*ppi,kx=bx+12;
  x.fillStyle='rgba(255,214,125,.9)'; // the kid: head, body, legs
  x.beginPath();x.arc(kx+kh*.09,gy-kh*.9,kh*.09,0,7);x.fill();x.fillRect(kx+kh*.02,gy-kh*.8,kh*.14,kh*.42);x.fillRect(kx+kh*.03,gy-kh*.38,kh*.05,kh*.38);x.fillRect(kx+kh*.1,gy-kh*.38,kh*.05,kh*.38);
- const fl=Math.max(9,Lin*ppi),fx=kx+kh*.22+fl/2+4,fy=gy-Math.min(kh*.55,(SHAPE_H[s.look.shape]||.34)*fl*.6+2);
+ x.beginPath();x.rect(bx,by,bw,bh);x.clip();const fl=Math.max(9,Lin*ppi/tl),fx=kx+kh*.22+4+Math.max(fl*tl,Lin*ppi)*.55,fy=gy-Math.min(kh*.55,(SHAPE_H[s.look.shape]||.34)*fl*.6+2);
  drawFish(x,s,fx,fy,fl,1,1,false);
- x.fillStyle='#cfe6f5';x.font='10px system-ui,sans-serif';x.textAlign='right';x.fillText(Lin>=24?Math.floor(Lin/12)+' ft '+Math.round(Lin%12)+' in':Lin+' in',bx+bw-8,by+13);
+ x.fillStyle='#cfe6f5';x.font='10px system-ui,sans-serif';x.textAlign='right';const ti=Math.round(Lin);x.fillText(Lin>=24?Math.floor(ti/12)+' ft '+(ti%12)+' in':Lin+' in',bx+bw-8,by+13);
  x.restore()}
 function drawFish(c,s,x,y,L,dir=1,alpha=1,sil=false,rot=0){
  const lk=s.look,sh=lk.shape||'normal';const H=L*(SHAPE_H[sh]||.34),hx=L/2;
@@ -268,8 +268,8 @@ function darkness(h){if(h>=7&&h<=18)return 0;if(h>=21||h<4.5)return .5;if(h<7)re
 /* ================= scene layout helpers (logical units) ================= */
 function standXY(){const st=LOC[S.loc].stand;return{bank:[150,HZ+34],wade:[180,HZ+78],boat:[175,HZ+52],pier:[200,HZ+24],skiff:[170,HZ+50],bigboat:[220,HZ+30]}[st]}
 function targetXY(d){const maxD=F.viewMax||60;const t=clamp(d/maxD,0,1.1);const x0=standXY()[0]+90;
- const xr=F.st==='fight'&&fishL.panelX?Math.max(x0+160,Math.min(W-40,fishL.panelX/fishL.k-70)):W-40; // during a fight keep the fish left of the fight panel
- return{x:x0+t*(xr-x0),y:HZ+12+(1-Math.min(t,1))*95}}
+ const xr=fishL.panelX&&!fishL.stack?Math.max(x0+60,Math.min(W-40,fishL.panelX/fishL.k-70)):W-40; // keep the fish left of the side panel in every state, so it doesn't hop sideways on the hook set
+ return{x:x0+Math.min(t,1)*(xr-x0),y:HZ+12+(1-Math.min(t,1))*95}}
 function fishXY(){const f=F.fight;const p=targetXY(f?f.dist:0);return{x:p.x+Math.sin(performance.now()/500)*12,y:p.y+26}}
 
 function splash(x,y,n){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-60,60),vy:rnd(-140,-40),t:rnd(.4,.8),c:'rgba(230,245,255,.9)'})}
@@ -927,11 +927,11 @@ function drawHUD(t){
  if(iMax>=140){
   const name=F.spot?F.spot.ic+' '+F.spot.name:loc.icon+' '+loc.name,full=S.cooler&&S.cooler.length>=coolerCap();let lines;
   if(L.short){ // short landscape screens: two compact lines so the angler stays visible
-   lines=[[name+'  ·  '+WX[S.weather].ic+' '+FISH_PERIOD[period()]+' '+clockTxt().split(' · ')[1],17,'#fff',true]];
+   lines=[[clockTxt().split(' · ')[1]+'  ·  '+name+'  ·  '+WX[S.weather].ic+' '+FISH_PERIOD[period()],17,'#fff',true]];
    const st=[];if(S.lucky>0)st.push('🍀 Lucky '+fishMMSS(S.lucky));if(full)st.push('🧊 Cooler full!');
    if(st.length)lines.push([st.join('  ·  '),14,full?'#ffb0b0':'#a8ff9a',true]);
   }else{
-   lines=[[name,19*u,'#fff',true],[(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()]+' '+clockTxt().split(' · ')[1],14*u,'#cfe6f5',false]];
+   lines=[[name,19*u,'#fff',true],[clockTxt().split(' · ')[1]+' · '+(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()],14*u,'#cfe6f5',false]];
    const hot=fishHotList();if(hot.length)lines.push(['🔥 Hot spot for: '+hot.join(', '),14*u,'#ffe2a6',false]);
    if(S.lucky>0)lines.push(['🍀 Lucky! '+fishMMSS(S.lucky)+' · rare fish bite 2×',15*u,'#a8ff9a',true]);
    if(full)lines.push(['🧊 Cooler full — sell at the 🐟 Fish Market',14*u,'#ff9e9e',true]);
@@ -963,7 +963,7 @@ function drawHUD(t){
   const lw=112*u;txt('🐟 Fish energy',x,y+80*u,14*u,'#ffccbc','left',false,lw);bar(x+lw,y+69*u,w-lw,12*u,f.stam/100,'#ff8a65');
   const cap=lineCap();txt('🧵 Line out',x,y+102*u,14*u,'#e8f4ff','left',false,lw);bar(x+lw,y+91*u,w-lw,12*u,f.dist/cap,f.dist/cap>.8?'#ff5252':'#64b5f6');
   txt(Math.round(Math.max(0,f.dist))+' / '+cap+' yd',x,y+124*u,14*u,'#e8f4ff','left',false);
-  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip&&F.slipT>3&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
+  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
   if(hint)txt(hint,x+w,y+124*u,15*u,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,w*.6);ry+=142*u}
  // ---- bottom prompt (just above the controls bar)
  const touch=typeof isTouch!=='undefined'&&isTouch;const cx=vw/2,by=L.ctlY-16,bw=vw-24;

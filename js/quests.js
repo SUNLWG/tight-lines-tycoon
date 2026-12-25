@@ -138,8 +138,8 @@ function gen(loc,name){
  const spW=s=>Math.pow(RW[s.r]||1,.6)*(actSp[s.id]?.3:1);
  const q={id:++Q.seq,key:keyOf(loc,name),loc,npc:name,type,n:1,w:0,prog:0,lp:0,t:Date.now()};
  let s=null,diff=4,line='';
- const first=!(Q.done|0)&&!act.length&&tier(loc)===0;
- if(first){ // the very first job: a quick one that teaches the loop
+ const first=!(Q.done|0)&&!act.length&&tier(loc)===0&&!Object.values(Q.offers||{}).some(o=>o&&o.first);
+ if(first){q.first=1; // the very first job: a quick one that teaches the loop
   const easy=P.filter(x=>x.r<=1&&x.lures.includes('worm'));s=easy.length?pick(easy):wpick(P,spW);q.type='catch';q.sp=s.id;q.n=2;diff=3;
   line=SCENE[s.id]+'. Catch me 2 '+nick(s)+' and I’ll pay you — worms work great!';
  }else if(type==='catch'||type==='big'){
@@ -385,7 +385,7 @@ function accept(k){
  if(o.type==='release')o.base=S.releases||0;
  o.prog=0;o.lp=prog(o);o.t=Date.now();Q.active.push(o);
  sfx('buy');say('📜 New job: '+desc(o)+' ('+o.npc+')','#ffe08a');
- {const sp=o.sp&&SP[o.sp];if(sp&&sp.lures.length&&!sp.lures.some(id=>(S.lures[id]||0)>0)){const id=sp.lures.find(x=>LURE[x]&&LURE[x].bait)||sp.lures[0],l=LURE[id];if(l){S.lures[id]=(S.lures[id]||0)+(l.qty||1);try{if(typeof renderLureSel==='function')renderLureSel()}catch(e){}setTimeout(()=>say('🎁 '+o.npc+' gave you '+(l.qty||1)+'× '+l.ic+' '+l.name+' — '+nick(sp)+' love it!','#c9ffe0'),900)}}}
+ {const sp=o.sp&&SP[o.sp];if(!Q.gifted||typeof Q.gifted!=='object')Q.gifted={};if(sp&&sp.lures.length&&!Q.gifted[sp.id]&&!sp.lures.some(id=>(S.lures[id]||0)>0)){Q.gifted[sp.id]=1;const id=sp.lures.find(x=>LURE[x]&&LURE[x].bait)||sp.lures[0],l=LURE[id];if(l){S.lures[id]=(S.lures[id]||0)+(l.qty||1);try{if(typeof renderLureSel==='function')renderLureSel()}catch(e){}setTimeout(()=>say('🎁 '+o.npc+' gave you '+(l.qty||1)+'× '+l.ic+' '+l.name+' — '+nick(sp)+' love it!','#c9ffe0'),900)}}}
  closeModal();updChip();try{save()}catch(e){}
  return true;
 }
