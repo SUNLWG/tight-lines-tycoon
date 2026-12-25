@@ -930,9 +930,11 @@ function drawHUD(t){
  }
  // ---- right column (stacked under the info block on portrait screens)
  let ry=L.stack?infoBottom+8:L.top;
- if(S.tour){const left=Math.max(0,S.tour.end-Date.now())/1000;const tw=S.tour.bag.reduce((a,b)=>a+b,0);const th=56*u;
+ if(S.tour){const left=Math.max(0,S.tour.end-Date.now())/1000;const tw=S.tour.bag.reduce((a,b)=>a+b,0);const pl=typeof uiTourPlace==='function'?uiTourPlace():null;const th=(pl?76:56)*u;
   fishBox(px,ry,pw,th,'rgba(60,20,90,.75)');txt('🏆 '+S.tour.name,px+10*u,ry+22*u,15*u,'#ffd84a','left',true,pw-20*u);
-  txt('⏱ '+fishMMSS(left)+'   Bag: '+S.tour.bag.length+'/'+S.tour.n+' · '+lbOz(tw),px+10*u,ry+45*u,14*u,'#fff','left',false,pw-20*u);ry+=th+8}
+  txt('⏱ '+fishMMSS(left)+'   Bag: '+S.tour.bag.length+'/'+S.tour.n+' · '+lbOz(tw),px+10*u,ry+45*u,14*u,'#fff','left',false,pw-20*u);
+  if(pl)txt((['🥇 1st','🥈 2nd','🥉 3rd'][pl.place-1]||'#'+pl.place)+' of '+pl.of+(pl.place>1?' · leader '+pl.lead.name+' '+lbOz(pl.lead.w):' · you’re leading!'),px+10*u,ry+66*u,13*u,pl.place<=3?'#c9ffe0':'#ffd27d','left',false,pw-20*u); // live standings
+  ry+=th+8}
  if(S.extras.finder&&(F.st==='idle'||F.st==='wait'||F.st==='charge')){const{list,sum}=biteWeights();const top=list.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const fw=L.stack?pw:Math.min(pw,250*u),fx=vw-pad-safeIns().r-fw,rh=20*u;fishBox(fx,ry,fw,(30+top.length*20)*u+6,'rgba(0,26,14,.72)');
   txt('📡 Biting on your bait:',fx+10*u,ry+21*u,14*u,'#7dffb0','left',true,fw-20*u);

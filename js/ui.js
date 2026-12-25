@@ -265,7 +265,7 @@ const TOURS=[
 const RIVALS=['Bucky Shoals','Captain Lou','Reel Rita','Hank Hooks','Minnow Mike','Skeeter Jones','Big Bass Betty','Tackle Tina','Old Salt Sam','Lefty Lures','Gill Gordon','Marlin Mae'];
 /* the fishing spot on the tournament island with the best bite bonus for the target fish */
 function uiHotSpot(t){const ps=SPOTS.filter(p=>p.loc===t.loc);if(!ps.length)return null;return ps.map(p=>[p,t.sp.reduce((a,id)=>a+(p.mods[id]||1),0)]).sort((a,b)=>b[1]-a[1])[0][0]}
-function uiTourStatus(){const T=S.tour;if(!T)return'';return`${uiMMSS((T.end-Date.now())/1000)} left · ${T.bag.length}/${T.n} fish · ${lbOz(T.bag.reduce((a,b)=>a+b,0))}`}
+function uiTourStatus(){const T=S.tour;if(!T)return'';const pl=uiTourPlace();return`${uiMMSS((T.end-Date.now())/1000)} left · ${T.bag.length}/${T.n} fish · ${lbOz(T.bag.reduce((a,b)=>a+b,0))}${pl?` · you’re #${pl.place} of ${pl.of}${pl.place>1?` (leader ${pl.lead.name} ${lbOz(pl.lead.w)})`:''}`:''}`}
 UI_PANELS.board={
  html(){return uiHead(`🏆 Tournament Board`,`Money: ${uiMoney()} · 🥇 Won: <b>${S.tourWins}</b>`)+`<p class="sub">Pay the entry fee, then you get <b>3 minutes</b> to catch the heaviest “bag” of the target fish. Released fish still count — they get weighed first!</p>`+
   (S.tour?`<div class="card eq live"><h4>🏆 In progress: ${esc(S.tour.name)} — ${LOC[S.tour.loc].icon} ${esc(LOC[S.tour.loc].name)}</h4><div class="row"><span data-live="tour">${uiTourStatus()}</span><button class="buy" id="tGo">🎣 Go fish!</button></div></div>`:'')+
@@ -287,7 +287,7 @@ async function uiEnterTour(t){
  if(S.tour||S.money<t.fee)return;
  S.money-=t.fee;
  S.tourNext=S.tourNext||{};S.tourNext[t.id]=Date.now()+180000+TOUR_COOLDOWN;
- S.tour={id:t.id,name:t.name,loc:t.loc,sp:t.sp,n:t.n,bag:[],end:Date.now()+180000};
+ S.tour={id:t.id,name:t.name,loc:t.loc,sp:t.sp,n:t.n,bag:[],end:Date.now()+180000,rivals:uiTourRivals(t)};
  const day0=Math.floor(S.time/1440);S.time=day0*1440+t.hr*60+(hour()>t.hr?1440:0);const day=Math.floor(S.time/1440)+1;if(day!==S.day){S.day=day;S.daySp={}}
  if(typeof resetDecor==='function')try{resetDecor()}catch(e){}
  if(uiPanel==='board')closeModal();
@@ -298,17 +298,26 @@ async function uiEnterTour(t){
 function tourAdd(s,w){const T=S.tour;if(!T)return;T.bag.push(w);T.bag.sort((a,b)=>b-a);const culled=T.bag.length>T.n?T.bag.pop():null;
  if(culled!==null&&culled===w)notify('Too small for your bag — culled.','#ffd27d');else if(culled!==null)notify('Culled a '+lbOz(culled)+' fish — bag upgraded! 📈','#c9ffe0');
  else notify(`🏆 Bag: ${T.bag.length}/${T.n} fish · ${lbOz(T.bag.reduce((a,b)=>a+b,0))}`,'#ffd84a');updTop()}
+function uiTourRivals(def){
+ const pickW=()=>{const ws=def.sp.map(id=>RW[SP[id].r]);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SP[def.sp[i]]}return SP[def.sp[0]]};
+ return[...RIVALS].sort(()=>Math.random()-.5).slice(0,6).map(name=>{const skill=rnd(.6,1.02);const cnt=Math.random()<.15?Math.floor(def.n*rnd(.3,.8)):def.n+2;const fish=[];
+  for(let i=0;i<cnt;i++){const s=pickW();fish.push({w:s.min+(s.max-s.min)*Math.pow(Math.random(),2.4)*skill,t:Math.random()})}return{name,fish}})}
+// standings at fraction p (0..1) of the tournament: each rival's best n fish caught so far
+function uiTourBoard(T,p){const def=TOURS.find(x=>x.id===T.id)||{n:T.n};const rv=T.rivals||[];
+ const rows=rv.map(r=>({name:r.name,w:r.fish.filter(f=>f.t<=p).map(f=>f.w).sort((a,b)=>b-a).slice(0,def.n||T.n).reduce((a,b)=>a+b,0)}));
+ rows.push({name:'YOU',w:T.bag.reduce((a,b)=>a+b,0),me:1});return rows.sort((a,b)=>b.w-a.w||(a.me?-1:1))}
+function uiTourPlace(){const T=S.tour;if(!T||!T.rivals)return null;const p=clamp(1-(T.end-Date.now())/180000,0,1),b=uiTourBoard(T,p),i=b.findIndex(x=>x.me);return{place:i+1,of:b.length,lead:b[0],me:b[i]}}
 function tourEnd(){const T=S.tour;if(!T)return;const def=TOURS.find(x=>x.id===T.id);S.tour=null;if(!def)return;
  if(typeof F!=='undefined'&&F.st==='fight'){F.st='idle';F.fight=null;F.reeling=false;if(typeof setAct==='function')setAct();notify('Time’s up! The fish on your line doesn’t count.','#ffd27d')}
  const mine=T.bag.reduce((a,b)=>a+b,0);
- const pickW=()=>{const ws=def.sp.map(id=>RW[SP[id].r]);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SP[def.sp[i]]}return SP[def.sp[0]]};
- const rivals=[...RIVALS].sort(()=>Math.random()-.5).slice(0,6).map(name=>{const skill=rnd(.55,1.15);const cnt=Math.random()<.15?Math.floor(def.n*rnd(.3,.8)):def.n+2;const ws=[];for(let i=0;i<cnt;i++){const s=pickW();ws.push(s.min+(s.max-s.min)*Math.pow(Math.random(),2.4)*skill)}ws.sort((a,b)=>b-a);const tot=ws.slice(0,def.n).reduce((a,b)=>a+b,0);return{name,w:Math.round(tot*16)/16}});
- const all=[...rivals,{name:'YOU',w:mine,me:1}].sort((a,b)=>b.w-a.w);const place=all.findIndex(x=>x.me)+1;
+ if(!T.rivals)T.rivals=uiTourRivals(def); // older saves: rivals made at the weigh-in
+ const all=uiTourBoard(T,1).map(a=>({...a,w:Math.round(a.w*16)/16}));const place=all.findIndex(x=>x.me)+1;
  const prize=place<=3&&mine>0?def.prizes[place-1]:0;const rep=place<=3&&mine>0?def.rep[place-1]:0;
- addMoney(prize);S.rep+=rep;if(place===1&&mine>0)S.tourWins++;checkAch();updTop();
+ const refund=def.fee>=30000&&!T.bag.length?Math.round(def.fee/2):0; // big-game events: no target fish hooked = half the fee back
+ addMoney(prize+refund);S.rep+=rep;if(place===1&&mine>0)S.tourWins++;checkAch();updTop();
  notify('🏆 Time’s up! Weigh-in time…','#ffd84a');
  uiWhenFree(()=>{openModal(`<h2>🏆 ${esc(def.name)} — Weigh-in!</h2><table class="weigh"><tr><th>#</th><th>Angler</th><th>Bag weight</th></tr>${all.map((a,i)=>`<tr class="${a.me?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${a.me?'⭐ You':esc(a.name)}</td><td>${lbOz(a.w)}</td></tr>`).join('')}</table>
-  <p class="result">${place===1&&mine>0?'🥇 YOU WON!':place<=3&&mine>0?(place===2?'🥈 Second place!':'🥉 Third place!'):'No prize this time — keep practicing!'} ${prize?'You earned <b class="money">'+fmt(prize)+'</b> and +'+rep+' ⭐':''}</p><div class="btns"><button class="buy" id="mClose">OK</button></div>`);
+  <p class="result">${place===1&&mine>0?'🥇 YOU WON!':place<=3&&mine>0?(place===2?'🥈 Second place!':'🥉 Third place!'):'No prize this time — keep practicing!'}${refund?' The captains refunded half your entry fee (<b class="money">'+fmt(refund)+'</b>) because no target fish bit.':''} ${prize?'You earned <b class="money">'+fmt(prize)+'</b> and +'+rep+' ⭐':''}</p><div class="btns"><button class="buy" id="mClose">OK</button></div>`);
   if(prize)SFX.win();$('mClose').onclick=()=>{closeModal();if(typeof F!=='undefined'&&F.st==='result'&&!uiIsOpen())F.st='idle'}});
 }
 
@@ -391,6 +400,23 @@ function uiWireSaveCode(){const box=$('saveBox'),ta=$('saveTxt'),msg=$('saveMsg'
   if(!confirm('Load this save? Your game on this device will be replaced.'))return;S=Object.assign(fresh(),o);save();location.reload()};
 }
 
+/* ---------- first-run intro: 3 short cards (the full guide stays under ❓) ---------- */
+let uiIntroStep=0;
+UI_PANELS.intro={wide:false,
+ html(){const touch=typeof isTouch!=='undefined'&&isTouch,k=s=>'<span class="kbd">'+s+'</span>';
+  const cards=[
+   ['🚶','Walk around the island',touch?'Tap where you want to go, or drag the <b>joystick</b> in the bottom-left corner.':'Walk with '+k('W')+k('A')+k('S')+k('D')+' or the arrow keys — or click where you want to go.'],
+   ['🎣','Find a fishing spot','Follow the green <b>🎣 arrow</b> to a fishing spot, then '+(touch?'tap the big <b>Fish</b> button':'press '+k('E'))+'.'],
+   ['🐟','Cast, hook, reel!',(touch?'<b>Hold</b> the button':'<b>Hold</b> '+k('Space'))+' and let go to cast. When the bobber goes <b>all the way under</b>, press fast to set the hook — then <b>keep holding</b> to reel. Let go when the fish jumps!']];
+  const i=Math.min(uiIntroStep,cards.length-1),c=cards[i];
+  return'<div class="intro" style="text-align:center"><div style="font-size:64px;line-height:1.1">'+c[0]+'</div><h2>'+c[1]+'</h2><p style="font-size:17px">'+c[2]+'</p>'+
+   '<p class="sub">'+cards.map((_,j)=>j===i?'●':'○').join(' ')+'</p><div class="btns" style="justify-content:center">'+
+   (i<cards.length-1?'<button class="buy big" id="introNext">Next ➜</button>':'<button class="buy big" id="introGo">Let’s fish! 🎣</button>')+
+   '</div><p class="sub" style="margin-top:10px">Sell your catch at the 🐟 Market, upgrade gear at the 🛒 Shop. The full guide is under ❓ at the top.</p></div>'},
+ wire(){const n=$('introNext'),g=$('introGo');if(n)n.onclick=()=>{uiIntroStep++;SFX.click();openPanel('intro')};if(g)g.onclick=()=>closeModal()},
+ onClose(){S.seenHelp=true} // (re-opening for the next card also lands here, so the step is not reset here)
+};
+
 /* ---------- ❓ Help ---------- */
 UI_PANELS.help={wide:false,
  html(){const k=s=>`<span class="kbd">${s}</span>`;return`<h2>🎣 How to play Tight Lines Tycoon</h2>
@@ -432,7 +458,7 @@ function updTop(){
  $('sMoney').textContent=fmt(S.money);$('sRep').textContent='⭐ '+uiNum(S.rep);
  const n=S.cooler.length,cap=coolerCap();const cc=$('sCooler');cc.textContent='🧊 '+n+'/'+cap;cc.classList.toggle('full',n>=cap);
  const lk=$('sLucky');lk.classList.toggle('hidden',!(S.lucky>0));if(S.lucky>0)lk.textContent='🍀 '+uiMMSS(S.lucky);
- const tc=$('sTour');tc.classList.toggle('hidden',!S.tour);if(S.tour){const T=S.tour;tc.textContent=`🏆 ${uiMMSS((T.end-Date.now())/1000)} · ${T.bag.length}/${T.n}${T.loc!==S.loc?' · go to '+LOC[T.loc].icon:''}`;tc.classList.toggle('hurry',T.end-Date.now()<30000)}
+ const tc=$('sTour');tc.classList.toggle('hidden',!S.tour);if(S.tour){const T=S.tour;const pl=uiTourPlace();tc.textContent=`🏆 ${uiMMSS((T.end-Date.now())/1000)} · ${pl?['🥇','🥈','🥉'][pl.place-1]||'#'+pl.place:''} ${T.bag.length}/${T.n}${T.loc!==S.loc?' · go to '+LOC[T.loc].icon:''}`;tc.classList.toggle('hurry',T.end-Date.now()<30000)}
  $('sIncome').textContent='+'+fmt(income())+'/s';$('sClock').textContent=clockTxt();
  const wx=WX[S.weather]||WX.sun;$('sWeather').textContent=wx.ic+' '+wx.n;
  $('btnSound').textContent=S.sound?'🔊':'🔇';
@@ -495,7 +521,7 @@ function uiBoot(){
  setInterval(checkAch,3000);setTimeout(checkAch,1500);
  updTop();
  // first run → help; returning player → "welcome back" offline earnings
- if(!S.seenHelp){showHelp();S.last=Date.now()}
+ if(!S.seenHelp){openPanel('intro');S.last=Date.now()}
  else uiAwayPay();
 }
 /* pay business income for time away (closed tab or hidden tab), half speed, up to 4 hours */
