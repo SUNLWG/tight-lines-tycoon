@@ -12,6 +12,11 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 - **40 real species** with real world records and facts in the Fishdex; real tackle (rods, reels with drag and line capacity, mono / fluoro / braid, wire leaders, 19 baits and lures).
 - **Tycoon**: bait shop, charter fleet, market stall and a public aquarium that earns money while you're away. Tournaments with culling, outfits, and goals like the Trout Slam, the Flats Grand Slam and a 1,000 lb Grander.
 - Catch-and-release earns reputation. Protected species must be released.
+- **Island locals give fishing jobs** (look for the yellow ! over their heads): catch a certain fish, a big one, at a certain time, or bring fish in your cooler.
+- **Feeding frenzies**: every few minutes birds start diving over one spot (or a mayfly hatch starts on the river). Bites come twice as fast there for about 2 minutes.
+- **Pets** that follow you around and help: a dog that digs worms, a cat, a river otter and a brown pelican.
+- **Animated aquarium tank**: watch your aquarium fish swim and tap them for fun facts.
+- Nature sounds and music that change with the island, time of day and weather.
 
 ## Controls
 World: **WASD / arrows** walk · **E / Enter / Space** use · tap to walk on phones.
