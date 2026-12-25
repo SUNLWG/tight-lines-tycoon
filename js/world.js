@@ -1020,6 +1020,8 @@ function onTap(e){
   if(it.spot&&Math.hypot(w.x-it.spot.wx,w.y-it.spot.wy)<TS*1.3)hit=true;
   if(hit){target=it;break}
  }
+ // tapped an NPC angler? walk over and talk
+ if(!target&&questsOn())for(const n of M.npcs){if(Math.abs(w.x-n.x)<TS*.5&&w.y>n.y-TS*1.25&&w.y<n.y+TS*.25){target=npcInter(n);break}}
  if(target){if(curInter===target&&Math.hypot(P.x-target.x,P.y-target.y)<target.r){useInter(target);return}
   const st=withMap(M,()=>standTile(target));if(st){walkTo((st[0]+.5)*TS,(st[1]+.5)*TS,target)}return}
  walkTo(w.x,w.y,null);
@@ -1048,6 +1050,16 @@ function interLabel(it){
  if(it.kind==='office')return'Office — run your business';
  return it.label;
 }
+/* NPC anglers are quest givers (quests.js): walking next to one offers "💬 Talk to <name>" */
+const NPC_R=1.7*TS;
+function questsOn(){return typeof Quests!=='undefined'&&typeof Quests.talk==='function'}
+function npcInter(n){const it=n._it||(n._it={kind:'npc',n,ic:'💬',label:'Talk to '+n.name,r:NPC_R});it.x=n.x;it.y=n.y;return it}
+function nearNpcInter(){
+ if(!questsOn())return null;let best=null,bd=NPC_R;
+ for(const n of M.npcs){const d=Math.hypot(P.x-n.x,P.y-n.y);if(d<bd){bd=d;best=n}}
+ return best?npcInter(best):null;
+}
+function npcMark(n){if(!questsOn()||typeof Quests.mark!=='function')return'';try{return Quests.mark(M.id,n.name)||''}catch(e){return''}}
 function setPrompt(it){
  if(!promptEl)return;
  if(!it||travel||modalOpen()){if(promptKey){promptEl.classList.add('hidden');promptKey=''}return}
@@ -1066,7 +1078,8 @@ function useInter(it){
   spot:()=>{P.dir=faceTo(it.spot.wx-P.x,it.spot.wy-P.y);enterFishing(it.spot.id)},
   market:()=>openPanel('market'),shop:()=>openPanel('shop'),dock:()=>openPanel('dock'),board:()=>openPanel('board'),
   office:()=>openPanel('office'),aquarium:()=>openPanel('aquarium'),
-  trivia:()=>{if(typeof Trivia!=='undefined')Trivia.open()}
+  trivia:()=>{if(typeof Trivia!=='undefined')Trivia.open()},
+  npc:()=>{const n=it.n;P.dir=faceTo(n.x-P.x,n.y-P.y);if(n.mode!=='fish')n.dir=faceTo(P.x-n.x,P.y-n.y);if(questsOn())Quests.talk(M.id,n.name)}
  }[it.kind];
  if(go)go();
  promptKey='';setPrompt(null);
@@ -1107,6 +1120,7 @@ function update(dt){
  }
  // interactions
  let best=null,bd=1e9;for(const it of M.inter){const d=Math.hypot(P.x-it.x,P.y-it.y);if(d<it.r&&d<bd){bd=d;best=it}}
+ if(!best)best=nearNpcInter();   // buildings & spots win over NPCs
  curInter=best;setPrompt(inputOK()?best:null);
  updNpcs(dt);updLife(dt);updCam(dt,false);
 }
@@ -1378,13 +1392,22 @@ function drawLabels(c,t){
  if(n){const cap=coolerCap(),full=n>=cap;const[sx,sy]=toScr(P.x,P.y-TS*1.28);const sc=full?1+.06*Math.sin(t*8):1;c.save();c.translate(sx,sy);c.scale(sc,sc);pill(c,'🧊 '+n+'/'+cap,0,0,{fs:12,padY:4,padX:7,bg:full?'#d63031':'rgba(20,60,100,.85)',r:999});c.restore();
   if(full)drawMarketPointer(c,t)}
  // NPC names + tip bubble
- for(const npcO of M.npcs){if(npcO===talkNpc)continue;const[sx,sy]=toScr(npcO.x,npcO.y-TS*1.3);if(sx<-80||sx>vw+80||sy<0||sy>vh+40)continue;c.globalAlpha=.85;pill(c,npcO.name,sx,sy,{fs:11,padY:3,padX:6,bg:'rgba(0,0,0,.45)',shadow:false,r:999});c.globalAlpha=1}
- if(talkNpc)drawBubble(c,talkNpc);
+ for(const npcO of M.npcs){if(npcO===talkNpc)continue;const[sx,sy]=toScr(npcO.x,npcO.y-TS*1.3);if(sx<-80||sx>vw+80||sy<0||sy>vh+40)continue;c.globalAlpha=.85;pill(c,npcO.name,sx,sy,{fs:11,padY:3,padX:6,bg:'rgba(0,0,0,.45)',shadow:false,r:999});c.globalAlpha=1;
+  const mk=npcMark(npcO);if(mk)drawQMark(c,sx,sy-36,mk,t+npcO.seed)}
+ if(talkNpc)drawBubble(c,talkNpc,t);
+}
+/* quest marker over an NPC: "!" = has a job for you, "?" = job done, come turn it in */
+function drawQMark(c,x,y,mk,t){
+ const b=Math.sin(t*4)*3,r=15;y=Math.max(HUD_H+r+4,y)+b;
+ c.fillStyle='rgba(0,0,0,.3)';ell(c,x+2,y+3,r,r);c.fill();
+ c.fillStyle=mk==='?'?'#4cd187':'#ffd23f';ell(c,x,y,r,r);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
+ c.fillStyle=mk==='?'?'#0b3a20':'#3a2300';c.font='900 21px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(mk,x,y+1);c.textBaseline='alphabetic';
 }
 function wrap(c,text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(c.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w}else cur=tst}if(cur)lines.push(cur);return lines}
-function drawBubble(c,n){
+function drawBubble(c,n,t){
  const[sx,sy]=toScr(n.x,n.y-TS*1.35),maxW=Math.min(300,vw-40);
- c.font='15px system-ui,-apple-system,"Segoe UI",sans-serif';const lines=wrap(c,n.lines[n.tip%n.lines.length],maxW-24);
+ const mk=npcMark(n);let hook=null;if(mk&&typeof Quests.hook==='function')try{hook=Quests.hook(M.id,n.name,touchDev())}catch(e){}
+ c.font='15px system-ui,-apple-system,"Segoe UI",sans-serif';const lines=wrap(c,hook||n.lines[n.tip%n.lines.length],maxW-24);
  c.font='bold 15px system-ui,sans-serif';const nameW=c.measureText(n.name).width;
  c.font='15px system-ui,sans-serif';const w=Math.min(maxW,Math.max(nameW+24,...lines.map(l=>c.measureText(l).width+24))),lh=20,h=30+lines.length*lh;
  let bx=cl(sx-w/2,8,vw-w-8),by=sy-h-12;const tail=by+h;if(by<HUD_H+6)by=HUD_H+6;
@@ -1393,6 +1416,7 @@ function drawBubble(c,n){
  if(by+h<sy){c.fillStyle='#fffdf3';c.beginPath();c.moveTo(cl(sx,bx+14,bx+w-14)-8,by+h-1);c.lineTo(sx,Math.min(sy-2,by+h+12));c.lineTo(cl(sx,bx+14,bx+w-14)+8,by+h-1);c.closePath();c.fill();c.stroke();c.fillRect(cl(sx,bx+14,bx+w-14)-7,by+h-3,14,3)}
  c.textAlign='left';c.textBaseline='top';c.fillStyle='#b8741a';c.font='bold 15px system-ui,sans-serif';c.fillText('💬 '+n.name,bx+12,by+8);
  c.fillStyle='#2a2018';c.font='15px system-ui,sans-serif';lines.forEach((l,i)=>c.fillText(l,bx+12,by+28+i*lh));c.textBaseline='alphabetic';
+ if(mk)drawQMark(c,bx+w-4,by+2,mk,t||0);
 }
 function drawMarketPointer(c,t){
  const it=M.inter.find(i=>i.kind==='market');if(!it)return;
@@ -1410,6 +1434,7 @@ function drawMinimap(c,t){
  c.save();rr(c,x,y,w,h,6);c.clip();c.imageSmoothingEnabled=false;c.drawImage(M.mini,x,y,w,h);c.imageSmoothingEnabled=true;
  const f=sc/TS;
  for(const it of M.inter){c.fillStyle=it.kind==='spot'?'#3df2ff':it.kind==='dock'?'#ffffff':'#ffd23f';ell(c,x+it.x*f,y+it.y*f,sc*.9+1,sc*.9+1);c.fill()}
+ for(const n of M.npcs){const mk=npcMark(n);if(!mk)continue;c.fillStyle=mk==='?'?'#4cd187':'#ffd23f';ell(c,x+n.x*f,y+n.y*f,sc+1.6,sc+1.6);c.fill();c.strokeStyle='#3a2300';c.lineWidth=1.2;c.stroke()}
  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.strokeRect(x+cam.x*f,y+cam.y*f,vw/z*f,vh/z*f);
  const pulse=1+.3*Math.sin(t*6);c.fillStyle='#ff3b3b';ell(c,x+P.x*f,y+P.y*f,2.6*pulse+1,2.6*pulse+1);c.fill();c.strokeStyle='#fff';c.lineWidth=1.2;c.stroke();
  c.restore();

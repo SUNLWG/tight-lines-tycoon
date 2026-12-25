@@ -25,12 +25,16 @@ function loop(now){
  if(APP.mode==='fish'){fishUpdate(dt);draw(t)}
  else{World.update(dt);World.draw(t)}
  uiTick(dt,t);
+ if(typeof Quests!=='undefined')Quests.update(dt);
+ if(typeof Ambience!=='undefined')Ambience.update(dt);
  tacc+=dt;if(tacc>.25){tacc=0;updTop();if(APP.mode==='fish')setAct()}
  requestAnimationFrame(loop);
 }
 (function start(){
  if(!['sun','cloud','rain','wind'].includes(S.weather))S.weather='sun';
  World.init();fishInit();uiBoot();
+ if(typeof Quests!=='undefined')Quests.init();
+ if(typeof Ambience!=='undefined')Ambience.init();
  World.load(S.loc);
  requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(loop)});
  // test hooks for screenshots: #shot=fish:pond_lily | #shot=panel:shop | #shot=trivia | #shot=world:river
