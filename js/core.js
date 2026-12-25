@@ -35,8 +35,8 @@ function repMult(){return 1+S.rep/400}
 const AQ_LIMIT=[15,80,400,2500];const AQ_COST=[0,6000,45000,300000];
 /* aquarium income per second: rarer, bigger fish from farther islands draw more visitors */
 function aqVal(f){const s=SP[f.id];const tier=LOCS.findIndex(l=>l.id===s.loc)+1;return .15*Math.pow(s.r,2.2)*(1+Math.log10(1+f.w))*tier/4}
-function bizShopInc(){const l=S.biz.shop;return l?l*Math.pow(1.15,l):0}
-function bizBoatInc(){return S.biz.boats*3*Object.keys(S.unlocked).length}
+function bizShopInc(){const l=S.biz.shop;return l?.35*l*Math.pow(1.15,l):0} // idle income stays well below what active fishing earns
+function bizBoatInc(){return S.biz.boats*1.2*Object.keys(S.unlocked).length}
 function income(){const b=S.biz;const shop=bizShopInc();const boats=bizBoatInc();const aq=S.aq.reduce((a,f)=>a+aqVal(f),0);return(shop+boats+aq)*repMult()}
 function addMoney(v){S.money+=v;if(v>0)S.earned+=v}
 

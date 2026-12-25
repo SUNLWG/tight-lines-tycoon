@@ -90,7 +90,8 @@ function updFight(dt){
  if(f.phase==='charge'){f.dist-=2.6*dt;T=reeling?f.P0*.15+.1:P}
  f.slip=T>D;
  if(f.slip){const sp=(T-D)/f.P0*11+2.5;f.dist+=sp*dt;T=D;f.clk=(f.clk||0)+sp*dt*2.2;while(f.clk>1){f.clk--;SFX.click()}if(reeling)F.slipT+=dt}
- else{F.slipT=Math.max(0,F.slipT-dt);if(reeling){f.dist-=reel.spd*dt*(f.phase==='run'?.55:1);f.rk=(f.rk||0)+dt*8;while(f.rk>1){f.rk--;SFX.reel()}}}
+ else{F.slipT=Math.max(0,F.slipT-dt);f.skip=reeling&&f.w<1&&f.P0<.5*D; // a little panfish that can't pull drag: skip it in like a real angler
+ if(reeling){f.dist-=reel.spd*dt*(f.phase==='run'?.55:1)*(f.skip?2.5:1);f.rk=(f.rk||0)+dt*8;while(f.rk>1){f.rk--;SFX.reel()}}}
  // shocks
  let shock=0;f.shakeT-=dt;
  if(f.shakeT<=0){f.shakeT=rnd(.6,1.6);if(f.phase==='run'||f.phase==='rest')shock=f.P0*rnd(.05,.22)*sf}
@@ -106,11 +107,11 @@ function updFight(dt){
  if(!reeling&&f.phase==='rest')f.stam+=2.2*dt;
  f.stam=clamp(f.stam,0,100);
  if(f.dist>lineCap())return lose('spooled');
- if(f.dist<=0){if(!S.extras.net&&f.w<40&&Math.random()<.07)return lose('net');land()}
+ if(f.dist<=0){if(!S.extras.net&&f.w>=1&&f.w<40&&f.stam>20&&Math.random()<.14*f.stam/100)return lose('net');land()}
 }
 function lose(why){
  const f=F.fight;const l=LURE[F.lure];
- const M={snap:'SNAP! 💥 The line broke. Loosen your drag, or stop reeling when it jumps.',spooled:'SPOOLED! 😱 It took all '+lineCap()+' yards of line. Get a bigger reel, braid, or tighten the drag a bit.',slack:'Slack line — it threw the hook! Keep reeling when the fish swims toward you.',biteoff:'BIT OFF! 🦷 Those teeth cut your line. Buy a wire leader!',net:'Lost it right at the boat! 😭 A landing net would have saved it.'};
+ const M={snap:'SNAP! 💥 The line broke. Loosen your drag, or stop reeling when it jumps.',spooled:'SPOOLED! 😱 It took all '+lineCap()+' yards of line. Get a bigger reel, braid, or tighten the drag a bit.',slack:'Slack line — it threw the hook! Keep reeling when the fish swims toward you.',biteoff:'BIT OFF! 🦷 Those teeth cut your line. Buy a wire leader!',net:(LOC[S.loc].stand==='bank'||LOC[S.loc].stand==='wade'?'It flopped off right at your feet! 😭':LOC[S.loc].stand==='pier'?'It shook off right under the pier! 😭':'Lost it right at the boat! 😭')+' Tire it out first (watch the energy bar), or buy a landing net.'};
  if(['snap','spooled','biteoff'].includes(why)&&!l.bait){S.lures[F.lure]=Math.max(0,(S.lures[F.lure]||0)-1);renderLureSel()}
  msg(M[why],'#ffb3b3',4.5);(why==='snap'||why==='biteoff')?SFX.snap():SFX.lose();
  S.lost++;F.lastLost={s:f.s,w:f.w};F.lastWhy=why;F.st='idle';F.fight=null;F.reeling=false;setAct();
@@ -135,8 +136,9 @@ function relRep(s,w){const ratio=clamp((w-s.min)/(s.max-s.min),0,2);let r=Math.m
 function lenIn(s,w){return Math.round(s.k*Math.cbrt(w)*10)/10}
 function showCatch(s,w,o){
  const[g,gc]=grade(s,w),val=fishValue(s,w),rep=relRep(s,w);
- const lim=AQ_LIMIT[S.biz.aqLvl];const aqOk=S.biz.aqSlots>S.aq.length&&w<=lim&&!s.prot;
- const aqWhy=s.prot?'Protected fish can’t go in a tank':!S.biz.aqSlots?'Build an aquarium tank at the 🏢 Office on Farm Pond first':S.aq.length>=S.biz.aqSlots?'Your aquarium is full':w>lim?'Too big for your tanks (max '+lim+' lb)':'';
+ const lim=AQ_LIMIT[S.biz.aqLvl];const noTank={marlin:1,sword:1,sailfish:1,mako:1}[s.id]; // no aquarium has ever kept a billfish or a mako alive
+ const aqOk=S.biz.aqSlots>S.aq.length&&w<=lim&&!s.prot&&!noTank;
+ const aqWhy=s.prot?'Protected fish can’t go in a tank':noTank?'Too big and fast for any tank — no aquarium has ever kept one':!S.biz.aqSlots?'Build an aquarium tank at the 🏢 Office on Farm Pond first':S.aq.length>=S.biz.aqSlots?'Your aquarium is full':w>lim?'Too big for your tanks (max '+lim+' lb)':'';
  const cap=coolerCap(),inCooler=S.cooler.length,full=inCooler>=cap;const keepOk=!full&&!s.prot&&!s.cr;
  const keepWhy=s.prot?'Protected species — it must be released.':full?'Cooler full ('+inCooler+'/'+cap+') — sell at the 🐟 Fish Market or get a bigger cooler in the 🛒 Tackle Shop.':'';
  const pct=s.rec<9000?Math.round(w/s.rec*100):null;
@@ -908,11 +910,11 @@ function drawHUD(t){
  if(iMax>=140){
   const name=F.spot?F.spot.ic+' '+F.spot.name:loc.icon+' '+loc.name,full=S.cooler&&S.cooler.length>=coolerCap();let lines;
   if(L.short){ // short landscape screens: two compact lines so the angler stays visible
-   lines=[[name+'  ·  '+WX[S.weather].ic+' '+FISH_PERIOD[period()],17,'#fff',true]];
+   lines=[[name+'  ·  '+WX[S.weather].ic+' '+FISH_PERIOD[period()]+' '+clockTxt().split(' · ')[1],17,'#fff',true]];
    const st=[];if(S.lucky>0)st.push('🍀 Lucky '+fishMMSS(S.lucky));if(full)st.push('🧊 Cooler full!');
    if(st.length)lines.push([st.join('  ·  '),14,full?'#ffb0b0':'#a8ff9a',true]);
   }else{
-   lines=[[name,19*u,'#fff',true],[(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()],14*u,'#cfe6f5',false]];
+   lines=[[name,19*u,'#fff',true],[(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()]+' '+clockTxt().split(' · ')[1],14*u,'#cfe6f5',false]];
    const hot=fishHotList();if(hot.length)lines.push(['🔥 Hot spot for: '+hot.join(', '),14*u,'#ffe2a6',false]);
    if(S.lucky>0)lines.push(['🍀 Lucky! '+fishMMSS(S.lucky)+' · rare fish bite 2×',15*u,'#a8ff9a',true]);
    if(full)lines.push(['🧊 Cooler full — sell at the 🐟 Fish Market',14*u,'#ff9e9e',true]);
@@ -942,7 +944,7 @@ function drawHUD(t){
   const lw=112*u;txt('🐟 Fish energy',x,y+80*u,14*u,'#ffccbc','left',false,lw);bar(x+lw,y+69*u,w-lw,12*u,f.stam/100,'#ff8a65');
   const cap=lineCap();txt('🧵 Line out',x,y+102*u,14*u,'#e8f4ff','left',false,lw);bar(x+lw,y+91*u,w-lw,12*u,f.dist/cap,f.dist/cap>.8?'#ff5252':'#64b5f6');
   txt(Math.round(Math.max(0,f.dist))+' / '+cap+' yd',x,y+124*u,14*u,'#e8f4ff','left',false);
-  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&F.slipT>3)hint='Drag too loose? ⬆';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';
+  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&F.slipT>3)hint='Drag too loose? ⬆';else if(f.slip)hint='Drag screaming! 🔊';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
   if(hint)txt(hint,x+w,y+124*u,15*u,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,w*.6);ry+=142*u}
  // ---- bottom prompt (just above the controls bar)
  const touch=typeof isTouch!=='undefined'&&isTouch;const cx=vw/2,by=L.ctlY-16,bw=vw-24;
@@ -967,7 +969,7 @@ function drawHUD(t){
 function fishActive(){return typeof APP!=='undefined'&&APP.mode==='fish'}
 function press(){ac();
  if(F.st==='idle')beginCast();
- else if(F.st==='wait'){if(F.bite)hookSet();else{msg(F.nibT>0?'Too early! That was just a nibble — you spooked it.':'Nothing there yet — wait for the bobber to go under!','#ffd27d',2.2);F.biteAt+=2;F.nibT=0}}
+ else if(F.st==='wait'){if(F.bite){hookSet();if(F.st==='fight')F.reeling=true} /* keep holding = keep reeling */else{msg(F.nibT>0?'Too early! That was just a nibble — you spooked it.':'Nothing there yet — wait for the bobber to go under!','#ffd27d',2.2);F.biteAt+=2;F.nibT=0}}
  else if(F.st==='fight')F.reeling=true;
  setAct();
 }
@@ -976,7 +978,7 @@ function release(){
  F.reeling=false;setAct();
 }
 const act=$('actBtn');
-act.addEventListener('pointerdown',e=>{e.preventDefault();act.setPointerCapture&&act.setPointerCapture(e.pointerId);press()});
+act.addEventListener('pointerdown',e=>{e.preventDefault();try{act.setPointerCapture&&act.setPointerCapture(e.pointerId)}catch(_){}press()});
 act.addEventListener('pointerup',e=>{e.preventDefault();release()});
 act.addEventListener('pointercancel',release);
 act.addEventListener('contextmenu',e=>e.preventDefault());

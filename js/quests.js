@@ -138,9 +138,13 @@ function gen(loc,name){
  const spW=s=>Math.pow(RW[s.r]||1,.6)*(actSp[s.id]?.3:1);
  const q={id:++Q.seq,key:keyOf(loc,name),loc,npc:name,type,n:1,w:0,prog:0,lp:0,t:Date.now()};
  let s=null,diff=4,line='';
- if(type==='catch'||type==='big'){
+ const first=!(Q.done|0)&&!act.length&&tier(loc)===0;
+ if(first){ // the very first job: a quick one that teaches the loop
+  const easy=P.filter(x=>x.r<=1&&x.lures.includes('worm'));s=easy.length?pick(easy):wpick(P,spW);q.type='catch';q.sp=s.id;q.n=2;diff=3;
+  line=SCENE[s.id]+'. Catch me 2 '+nick(s)+' and I’ll pay you — worms work great!';
+ }else if(type==='catch'||type==='big'){
   s=wpick(P,spW);q.type='catch';q.sp=s.id;
-  if(type==='big'){const f=rn(.2,.4);q.w=targetW(s,f);diff=3.6+f*4+(s.r-1)*.5;
+  if(type==='big'){const f=rn(.2,.4);q.w=targetW(s,f);if(tier(loc)===0&&q.w>8)q.w=8;diff=3.6+f*4+(s.r-1)*.5;
    line=pick([SCENE[s.id]+'. I bet you can’t land a '+s.n+' over '+fmtW(q.w)+'!',SCENE[s.id]+'! Show me a '+s.n+' over '+fmtW(q.w)+' and I’ll pay up.'])}
   else{q.n=s.r<=1?ri(2,4):s.r===2?ri(2,3):ri(1,2);if(q.n===1||Math.random()<.4){q.w=targetW(s,rn(.06,.12));if(q.n>2)q.n--}diff=2.4+q.n*.6+(q.w?.6:0)+(s.r-1)*.5;
    const what=(q.n===1?'a '+s.n:q.n+' '+nick(s))+(q.w?' over '+fmtW(q.w):'');
@@ -381,6 +385,7 @@ function accept(k){
  if(o.type==='release')o.base=S.releases||0;
  o.prog=0;o.lp=prog(o);o.t=Date.now();Q.active.push(o);
  sfx('buy');say('📜 New job: '+desc(o)+' ('+o.npc+')','#ffe08a');
+ {const sp=o.sp&&SP[o.sp];if(sp&&sp.lures.length&&!sp.lures.some(id=>(S.lures[id]||0)>0)){const id=sp.lures.find(x=>LURE[x]&&LURE[x].bait)||sp.lures[0],l=LURE[id];if(l){S.lures[id]=(S.lures[id]||0)+(l.qty||1);try{if(typeof renderLureSel==='function')renderLureSel()}catch(e){}setTimeout(()=>say('🎁 '+o.npc+' gave you '+(l.qty||1)+'× '+l.ic+' '+l.name+' — '+nick(sp)+' love it!','#c9ffe0'),900)}}}
  closeModal();updChip();try{save()}catch(e){}
  return true;
 }

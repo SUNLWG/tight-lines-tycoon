@@ -340,11 +340,11 @@ function dexInfo(s){const d=S.dex[s.id];const known=!!d;const fromDex=uiPanel===
 function nSp(){return Object.keys(S.dex).length}
 const ACH=[
  {id:'first',ic:'🎣',n:'First Fish!',d:'Catch your first fish.',r:50,c:()=>S.catches>=1},
- {id:'cooler',ic:'🧊',n:'Full Cooler',d:'Fill your cooler all the way to the top.',r:150,c:()=>S.cooler.length>=coolerCap(),p:()=>[S.cooler.length,coolerCap()]},
+ {id:'cooler',ic:'🧊',n:'Full Cooler',d:'Fill your cooler all the way to the top.',r:200,c:()=>S.cooler.length>=coolerCap(),p:()=>[S.cooler.length,coolerCap()]},
  {id:'quiz1',ic:'❓',n:'Quiz Rookie',d:'Answer your first question right at the ❓ Trivia Hut.',r:100,c:()=>S.quizRight>=1},
  {id:'outfit',ic:'👕',n:'Looking Sharp',d:'Buy a new outfit at the 🛒 Tackle Shop.',r:300,c:()=>Object.keys(S.outfits||{}).length>=2},
- {id:'sp5',ic:'📘',n:'Species Hunter',d:'Catch 5 different species.',r:300,c:()=>nSp()>=5,p:()=>[nSp(),5]},
- {id:'quiz10',ic:'🧠',n:'Fish Brain',d:'Answer 10 trivia questions right.',r:1500,c:()=>S.quizRight>=10,p:()=>[S.quizRight,10]},
+ {id:'sp5',ic:'📘',n:'Species Hunter',d:'Catch 5 different species.',r:500,c:()=>nSp()>=5,p:()=>[nSp(),5]},
+ {id:'quiz10',ic:'🧠',n:'Fish Brain',d:'Answer 10 trivia questions right.',r:250,c:()=>S.quizRight>=10,p:()=>[S.quizRight,10]},
  {id:'sp15',ic:'📗',n:'Multi-Species Angler',d:'Catch 15 different species.',r:5000,c:()=>nSp()>=15,p:()=>[nSp(),15]},
  {id:'sp30',ic:'📕',n:'Ichthyologist',d:'Catch 30 different species.',r:100000,c:()=>nSp()>=30,p:()=>[nSp(),30]},
  {id:'sp40',ic:'👑',n:'Fishdex Master',d:`Catch all ${SPECIES.length} species.`,r:2000000,c:()=>nSp()>=SPECIES.length,p:()=>[nSp(),SPECIES.length]},

@@ -1436,7 +1436,7 @@ function drawMarketPointer(c,t){
 }
 function drawMinimap(c,t){
  if(!M.mini)return;const small=vw<560||vh<500,sc=small?2:3,w=M.w*sc,h=M.h*sc,y=HUD_H+8;let x=vw-w-10;
- const L=LOC[M.id],lab=L.icon+' '+L.name;c.font='bold 12px system-ui,sans-serif';const tw=c.measureText(lab).width+12,bw=Math.max(w+8,tw),bx=vw-bw-6-safeIns().r;
+ const L=LOC[M.id],lab=L.icon+' '+L.name+(vw<600?'  '+clockTxt().split(' · ')[1]+' '+(WX[S.weather]||WX.sun).ic:'');/* phones: the HUD clock chip is scrolled off screen, so show the time here */c.font='bold 12px system-ui,sans-serif';const tw=c.measureText(lab).width+12,bw=Math.max(w+8,tw),bx=vw-bw-6-safeIns().r;
  x=bx+(bw-w)/2;c.save();c.globalAlpha=.92;c.fillStyle='rgba(8,24,38,.75)';rr(c,bx,y-4,bw,h+26,10);c.fill();
  c.save();rr(c,x,y,w,h,6);c.clip();c.imageSmoothingEnabled=false;c.drawImage(M.mini,x,y,w,h);c.imageSmoothingEnabled=true;
  const f=sc/TS;

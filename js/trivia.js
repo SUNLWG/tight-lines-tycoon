@@ -694,7 +694,7 @@ const Trivia=(()=>{
   if(S.quizAnswered===undefined)S.quizAnswered=0;
   if(S.quizDiff===undefined)S.quizDiff=0;
  }
- const reward=()=>Math.round(20*(1+Object.keys(S.unlocked).length));
+ const reward=()=>Math.round(5*(1+Object.keys(S.unlocked).length)); // a small bonus: fishing should drive progress, trivia gives 🍀 Lucky time
  const mmss=s=>{s=Math.ceil(Math.max(0,s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
  const levelPool=()=>QUESTIONS.filter(x=>!S.quizDiff||x.diff===S.quizDiff);
