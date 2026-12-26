@@ -6,7 +6,8 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 ## How it plays
 - **Walk around 7 islands** (Farm Pond, Mountain River, Big North Lake, Coastal Pier, Mangrove Flats, Blue Water Offshore, Deep Sea Canyon) with WASD / arrow keys, a touch joystick, or by tapping where you want to go.
 - **Fish at 21 real-style spots** (lily pads, undercut banks, weed lines, the pier pilings, bonefish flats, sargassum weed lines, a sunken wreck…). Each spot favors different fish. Fishing is full screen.
-- **The fight works like real fishing**: set your drag, watch the tension, stop reeling when a fish jumps, don't give it slack, and don't get spooled.
+- **The fight works like real fishing**: set your drag, watch the tension, stop reeling when a fish jumps, don't give it slack, and don't get spooled. Bring a tired big-game fish to the boat and you'll hear **LEADER!**
+- **🧰 Tackle box** on the fishing bar: switch between the rods, reels and lines you own right at the spot. Land a fish over twice your line's rating on light line (30 lb or less) for a **🎖️ light-tackle bonus**, like real line-class records.
 - **Fill your cooler, then sell at the Fish Market.** Upgrade from a bait bucket to a freezer boat.
 - **Trivia Hut**: 200+ fishing questions. Right answers pay and make you 🍀 Lucky (rare fish bite more).
 - **40 real species** with real world records and facts in the Fishdex; real tackle (rods, reels with drag and line capacity, mono / fluoro / braid, wire leaders, 19 baits and lures).
@@ -26,3 +27,4 @@ Fishing: hold **Space** (or the big button) to cast, tap to set the hook, hold t
 The game saves automatically in your browser.
 
 Plain HTML/CSS/JS, no build step: `index.html`, `css/`, `js/`.
+Built to run smoothly on school Chromebooks, tablets and phones: static scenery is cached, and slow devices automatically switch to a lighter low-power mode.
