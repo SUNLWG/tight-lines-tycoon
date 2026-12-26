@@ -1059,10 +1059,11 @@ function renderLureSel(){const sel=$('lureSel');const own=LURES.filter(l=>(S.lur
  sel.disabled=F.st==='fight'||F.st==='wait';
  $('digBtn').classList.toggle('hidden',!['pond','river','lake'].includes(S.loc));
  $('leaderWrap').classList.toggle('hidden',!S.extras.leader);$('leader').checked=!!S.leader;
- const r=gear('rod'),e=gear('reel'),l=gear('line');$('gearLine').innerHTML=`🎣 ${r.name} · 🌀 ${e.name} (max drag ${e.drag} lb) · 🧵 ${l.name} · ${lineCap()} yd on the spool`;
+ const r=gear('rod'),e=gear('reel'),l=gear('line');$('gearLine').innerHTML=`<button id="tackleBtn" title="Swap your rod, reel or line">🧰 Tackle</button> <span class="gtx">🎣 ${r.name} · 🌀 ${e.name} (max drag ${e.drag} lb) · 🧵 ${l.name} · ${lineCap()} yd on the spool</span>`;
  $('drag').value=S.drag;updDrag();
 }
 $('lureSel').addEventListener('change',e=>{S.lure=e.target.value;e.target.blur()});
+$('gearLine').addEventListener('click',e=>{if(e.target.closest('#tackleBtn')){e.target.blur();if(F.st==='wait'||F.st==='cast'||F.st==='charge'){msg('Reel in your line first, then change tackle 🧰','#ffd27d',2.5);return}openPanel('tackle')}});
 let tipI=0;function rotateTip(){$('tip').innerHTML='💡 '+TIPS[tipI%TIPS.length];tipI++}
 setInterval(rotateTip,12000);
 

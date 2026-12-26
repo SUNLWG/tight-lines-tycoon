@@ -80,7 +80,7 @@
  #fishView #actBtn{min-height:52px;font-size:18px}
 }
 @media (max-height:430px) and (min-width:701px){
- #fishCtl #gearLine{display:none}
+ #fishCtl #gearLine .gtx{display:none}
 }
 
 /* ---- catch pop-up (rendered inside the shared #modal by showCatch) ---- */
@@ -110,3 +110,11 @@
 /* −/+ drag buttons: easy to hit on touch screens */
 #fishCtl .dragStep{min-width:44px;min-height:44px;padding:0 6px;font-size:22px;font-weight:800;line-height:1;border-radius:10px}
 #fishCtl label .dragStep{margin:0 2px}
+
+/* ---- 🧰 tackle box (button in the gear line + its panel) ---- */
+#fishCtl #tackleBtn{min-height:30px;padding:3px 10px;margin-right:4px;border:0;border-radius:8px;background:#2d6a8f;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;vertical-align:middle}
+#fishCtl #tackleBtn:hover{filter:brightness(1.15)}
+.p-tackle .tbH{margin:12px 0 4px;font-size:16px}
+.p-tackle .tbRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.06)}
+.p-tackle .tbRow.eq{background:rgba(76,209,135,.16);outline:1px solid rgba(76,209,135,.45)}
+.p-tackle .tbRow button{min-height:40px;min-width:64px}

@@ -400,6 +400,18 @@ function uiWireSaveCode(){const box=$('saveBox'),ta=$('saveTxt'),msg=$('saveMsg'
   if(!confirm('Load this save? Your game on this device will be replaced.'))return;S=Object.assign(fresh(),o);save();location.reload()};
 }
 
+/* ---------- 🧰 Tackle box: swap your own rods, reels and lines right at the fishing spot ---------- */
+function uiTackleRow(g,cat,stat){const eq=S.gear[cat]===g.id;
+ return`<div class="tbRow ${eq?'eq':''}"><div><b>${esc(g.name)}</b><br><small>${stat}</small></div>${eq?'<span class="pill r2">✔ On</span>':`<button data-tb="${cat}:${g.id}">Use</button>`}</div>`}
+UI_PANELS.tackle={wide:false,
+ html(){const own=a=>a.filter(g=>S.owned[g.id]),l=gear('line'),lt=l.test<=30;
+  const sec=(t,list,cat,st)=>`<h3 class="tbH">${t}</h3>${own(list).map(g=>uiTackleRow(g,cat,st(g))).join('')}`;
+  return uiHead('🧰 Tackle box',`Your reel holds <b>${lineCap()} yd</b> of this line.`)+
+   `<p class="sub">${lt?'🎖️ Your line is light tackle (30 lb or less): land a fish over twice its rating for a bonus!':'💪 Heavy line: built for big game. Switch to 30 lb or lighter to try for the 🎖️ light-tackle bonus.'} More gear is at the 🛒 Tackle Shop.</p>`+
+   sec('🎣 Rods',RODS,'rod',g=>`Hook-set ${g.win} ms · Power ×${g.pow}`)+
+   sec('🌀 Reels',REELS,'reel',g=>`Max drag ${g.drag} lb · ${g.spd} yd/s`)+
+   sec('🧵 Line',LINES,'line',g=>`${g.test} lb ${g.type==='braid'?'braid':g.type==='fluoro'?'fluoro':'mono'}`)},
+ wire(el){el.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{const[cat,id]=b.dataset.tb.split(':');if(!S.owned[id])return;S.gear[cat]=id;SFX.click();uiLureSel();openPanel('tackle',true)})}};
 /* ---------- first-run intro: 3 short cards (the full guide stays under ❓) ---------- */
 let uiIntroStep=0;
 UI_PANELS.intro={wide:false,backdrop:false,
@@ -432,6 +444,7 @@ UI_PANELS.help={wide:false,
  <li><b>Jumps:</b> stop reeling when the fish jumps. <b>Slack:</b> keep reeling when it swims toward you.</li>
  <li><b>Line out:</b> if a fish takes all your line you get <b>spooled</b>. Bigger reels and braid hold more.</li>
  <li>🎖️ <b>Light tackle:</b> land a fish more than twice as heavy as your line is rated for (like a 13 lb bass on 6 lb line) on light line (30 lb test or less) for a bonus! Real anglers chase “line-class” records the same way.</li>
+ <li>🧰 <b>Tackle box:</b> tap <b>🧰 Tackle</b> on the fishing bar to switch between the rods, reels and lines you own, without walking back to the shop. Light line for the bonus, heavy line for marlin!</li>
  <li>Press ${k('Esc')} or 🚶 <b>Leave spot</b> to walk away.</li></ol>
  <h3>🧊 Cooler → 💰 Market</h3><ul>
  <li>After a catch choose <b>🧊 Keep in cooler</b>, <b>🌊 Release</b> (earns ⭐ reputation) or <b>🐠 Aquarium</b> (earns money every second — open it to watch your fish swim, and tap one for a fun fact).</li>
