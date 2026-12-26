@@ -953,7 +953,9 @@ function drawHUD(t){txtC.frame++;
    if(st.length)lines.push([st.join('  ·  '),14,full?'#ffb0b0':'#a8ff9a',true]);
   }else{
    lines=[[name,19*u,'#fff',true],[clockTxt().split(' · ')[1]+' · '+(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()],14*u,'#cfe6f5',false]];
-   const hot=fishHotList();if(hot.length)lines.push(['🔥 Hot spot for: '+hot.join(', '),14*u,'#ffe2a6',false]);
+   const hot=fishHotList();if(hot.length){const ht='🔥 Hot spot for: '+hot.join(', ');c.font=fishFont(14*u,false);
+    if(L.stack&&c.measureText(ht).width>iMax)for(const ln of fishWrap(ht,iMax).slice(0,2))lines.push([ln,14*u,'#ffe2a6',false]); // phones: wrap instead of cutting off the fish names
+    else lines.push([ht,14*u,'#ffe2a6',false])}
    if(S.lucky>0)lines.push(['🍀 Lucky! '+fishMMSS(S.lucky)+' · rare fish bite 2×',15*u,'#a8ff9a',true]);
    if(full)lines.push(['🧊 Cooler full — sell at the 🐟 Fish Market',14*u,'#ff9e9e',true]);
   }
