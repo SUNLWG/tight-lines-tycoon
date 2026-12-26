@@ -64,7 +64,7 @@ function notify(text,color){
  if(typeof APP!=='undefined'&&APP.mode==='fish'&&!uiIsOpen()&&typeof msg==='function'){msg(text,color||'#fff',3);return}
  const box=$('toasts');if(!box)return;
  const d=document.createElement('div');d.className='toast';d.textContent=text;if(color)d.style.setProperty('--tc',color);
- box.appendChild(d);while(box.children.length>4)box.firstChild.remove();
+ box.appendChild(d);const mx=uiIsOpen()||innerHeight<500?2:4;while(box.children.length>mx)box.firstChild.remove(); // fewer at once over a pop-up or on short screens
  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450)},3000);
 }
 

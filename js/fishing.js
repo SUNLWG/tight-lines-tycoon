@@ -161,7 +161,8 @@ function showCatch(s,w,o){
   <button class="cRel" id="cRel">🌊 Release<small>+${rep} ⭐ reputation</small></button>`}
   <button class="cAq" id="cAq" ${aqOk?'':'disabled'} title="${esc(aqWhy)}">🐠 Aquarium<small>${aqOk?'+$'+aqVal({id:s.id,w}).toFixed(1)+'/s income':'not available'}</small></button>
  </div>${keepWhy&&!s.prot&&!s.cr?'<div class="catchWhy">🧊 '+keepWhy+'</div>':''}${aqOk||s.prot?'':'<div class="catchWhy">🐠 '+esc(aqWhy)+'</div>'}</div>`);
- const c=$('catchCv'),x=c.getContext('2d');const len=s.look.shape==='bill'||s.look.shape==='sail'||s.look.shape==='sword'?300:330;
+ const c=$('catchCv'),x=c.getContext('2d'),ck=dprCap(2);c.width=Math.round(460*ck);c.height=Math.round(200*ck);x.setTransform(ck,0,0,ck,0,0); // sharp on phone screens (drawn once per catch)
+ const len=s.look.shape==='bill'||s.look.shape==='sail'||s.look.shape==='sword'?300:330;
  const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#1b5b86');gr.addColorStop(1,'#0b2c48');x.fillStyle=gr;x.fillRect(0,0,460,200);
  drawFish(x,s,196,86,len*.86,1,1,false); // up and left, to leave room for the size check
  catchScale(x,s,w);
@@ -997,13 +998,14 @@ function drawHUD(t){txtC.frame++;
  if(fighting)txt(F.reeling?'Reeling…':(touch?'Hold the button to reel':'Hold SPACE / mouse to reel'),cx,by,16*u,'#fff','center',true,bw);
  // ---- messages (wrapped, centered above the horizon)
  // during a fight on wide layouts the fight panel sits on the right: keep messages in the free space left of it
- // on short landscape screens the angler takes the left side: keep text to the right of them
- const sxy=L.short&&standXY(),lx=sxy?Math.max(pad,(sxy[0]+60)*L.k):pad;
- const side=fighting&&!L.stack,mx1=side?px-12:vw-pad,mcx=(lx+mx1)/2;
+ // on side-by-side layouts the angler takes the left side: keep text to the right of them (if there's room)
+ const side=fighting&&!L.stack,mx1=side?px-12:vw-pad;
+ const sxy=!L.stack&&standXY(),lx0=sxy?Math.max(pad,(sxy[0]+60)*L.k):pad,lx=mx1-lx0>=(L.short?200:300)*u?lx0:pad,mcx=(lx+mx1)/2;
  const mw=Math.min(mx1-lx-8,780*u),shown=L.short?msgs.slice(-2):msgs,bigS=L.short?30:40;
  const msz=m=>(m.big?bigS:L.short?17:20)*u;let mh=0;for(const m of shown){const sz=msz(m);c.font=fishFont(sz,true);mh+=fishWrap(m.text,mw).length*sz*1.25+sz*.3}
  // below the HUD panels, but never down into the prompt / controls bar (y is the text baseline, so start one line down)
- const under=(side?infoBottom:Math.max(infoBottom,ry))+22*u;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),L.ctlY-44*u-mh);
+ const under=(side?infoBottom:Math.max(infoBottom,ry))+22*u,low=L.ctlY-44*u-mh;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),low);
+ if(sxy&&lx===pad)my=Math.max(my,Math.min(low,(sxy[1]+40)*L.k)); // no room beside the angler: drop into the open water below them
  for(const m of shown){const a=clamp(m.t/.5,0,1),sz=msz(m);c.font=fishFont(sz,true);c.globalAlpha=a;my+=sz*.85;
   for(const line of fishWrap(m.text,mw)){txt(line,mcx,my,sz,m.color,'center');my+=sz*1.25}my-=sz*.85;c.globalAlpha=1;my+=sz*.3}
 }

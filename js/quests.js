@@ -132,7 +132,8 @@ function goodLure(loc,s){
 function gen(loc,name){
  const Q=st(),P=pool(loc);if(!P.length)return null;
  const act=Q.active,actT={},actSp={};act.forEach(q=>{actT[q.type]=(actT[q.type]||0)+1;if(q.sp)actSp[q.sp]=1});
- const timeP=P.filter(s=>PER[s.t]),keepP=P.filter(s=>!s.cr&&s.id!=='cuda'),spots=SPOTS.filter(s=>s.loc===loc);
+ const perEnd={dawn:8,dusk:20.5,night:29},hNow=hour()<5?hour()+24:hour(),almostOver=p=>period()===p&&(perEnd[p]-hNow)<1; // don't offer a time job in its last game hour (~30 real seconds)
+ const timeP=P.filter(s=>PER[s.t]&&!almostOver(s.t)),keepP=P.filter(s=>!s.cr&&s.id!=='cuda'),spots=SPOTS.filter(s=>s.loc===loc);
  const types=[['catch',3],['big',3],['spot',spots.length?2:0],['time',timeP.length?2:0],['release',1.4],['deliver',keepP.length?2.4:0]];
  const type=wpick(types,t=>t[1]*(actT[t[0]==='big'?'catch':t[0]]?.35:1))[0];
  const spW=s=>Math.pow(RW[s.r]||1,.6)*(actSp[s.id]?.3:1);

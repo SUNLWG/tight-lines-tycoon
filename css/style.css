@@ -82,7 +82,8 @@ canvas.fishCv{display:block;flex:none}
 #sMoney{order:1}#sCooler{order:2}#sTour{order:3}#sLucky{order:4}#sRep{order:5}#sIncome{order:6}#sClock{order:7}#sWeather{order:8}
 .chip{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:rgba(20,50,74,.92);border:1px solid rgba(255,255,255,.09);
  font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.chip.tap{cursor:pointer}.chip.tap:hover{filter:brightness(1.2)}
+.chip.tap{cursor:pointer;position:relative}.chip.tap:hover{filter:brightness(1.2)}
+@media (pointer:coarse){.chip.tap::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}} /* 40px+ touch target without changing the look */
 #sMoney{color:var(--acc);font-size:16px}
 #sIncome{color:var(--good)}
 #sCooler.full{background:#8a1f1f;border-color:#ff8a8a;color:#fff;animation:uiPulse 1s ease-in-out infinite}
