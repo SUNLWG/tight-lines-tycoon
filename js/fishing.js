@@ -938,7 +938,7 @@ function fishMMSS(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)
 function fishHotList(){if(!F.spot||!F.spot.mods)return[];return Object.entries(F.spot.mods).filter(([id,m])=>SP[id]&&m>1).sort((a,b)=>b[1]-a[1]).map(([id])=>SP[id].n)}
 function drawHUD(t){txtC.frame++;
  const c=ctx,L=fishL,u=L.u,vw=L.vw,pad=10,loc=LOC[S.loc];
- const fighting=F.st==='fight'&&F.fight;
+ const fighting=F.st==='fight'&&F.fight;let cueTop=L.ctlY; // top of the LEADER! banner, when shown (messages stay above it)
  const pw=L.stack?Math.min(vw-2*pad,480):Math.min(Math.round(340*u),Math.round(vw*.46));
  const px=vw-pad-safeIns().r-pw; // keep clear of a landscape phone notch
  L.panelX=L.stack?0:px; // the fight panel's left edge: fish (and their jumps) stay left of it
@@ -987,6 +987,7 @@ function drawHUD(t){txtC.frame++;
   let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip)hint='Drag screaming! 🔊';else if(f.w>=40&&f.dist<8&&f.stam<=25)hint='🧤 Leader up — reel!';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
   {const ld=f.w>=40&&f.dist<8&&f.stam<=25&&!f.slip&&f.phase!=='jump'; // big-game finish: the leader is up, the mate reaches for it
    if(ld&&!f.leader){f.leader=1;tone(880,.12,'triangle',.1);tone(1175,.18,'triangle',.1,0,.12)}
+   if(ld){cueTop=L.ctlY-(L.short?44:60)*u-(L.short?26:34)*u*1.1}
    if(ld)txt('🧤 LEADER!',L.stack?vw/2:px/2,L.ctlY-(L.short?44:60)*u,(L.short?26:34)*u,'#ffd23f','center',true,L.stack?vw*.8:px*.9)}
   if(hint){const hw=Math.floor(w-ydW-10*u);let hs=15*u;c.font=fishFont(hs,true);while(hs>11*u&&c.measureText(hint).width>hw){hs--;c.font=fishFont(hs,true)} // narrow phones: shrink the tip a little instead of cutting it off
    txt(hint,x+w,y+124*u,hs,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,hw)}ry+=142*u}
@@ -1004,10 +1005,12 @@ function drawHUD(t){txtC.frame++;
  const mw=Math.min(mx1-lx-8,780*u),shown=L.short?msgs.slice(-2):msgs,bigS=L.short?30:40;
  const msz=m=>(m.big?bigS:L.short?17:20)*u;let mh=0;for(const m of shown){const sz=msz(m);c.font=fishFont(sz,true);mh+=fishWrap(m.text,mw).length*sz*1.25+sz*.3}
  // below the HUD panels, but never down into the prompt / controls bar (y is the text baseline, so start one line down)
- const under=(side?infoBottom:Math.max(infoBottom,ry))+22*u,low=L.ctlY-44*u-mh;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),low);
+ const under=(side?infoBottom:Math.max(infoBottom,ry))+22*u,low=Math.min(L.ctlY-44*u,cueTop-6*u)-mh;let my=Math.min(L.stack?under:Math.max(L.top+40*u,L.hzc-70*u,under),low);
  if(sxy&&lx===pad)my=Math.max(my,Math.min(low,(sxy[1]+40)*L.k)); // no room beside the angler: drop into the open water below them
+ L.msgTop=shown.length?my:null; // events.js keeps the frenzy tag out of this band
  for(const m of shown){const a=clamp(m.t/.5,0,1),sz=msz(m);c.font=fishFont(sz,true);c.globalAlpha=a;my+=sz*.85;
   for(const line of fishWrap(m.text,mw)){txt(line,mcx,my,sz,m.color,'center');my+=sz*1.25}my-=sz*.85;c.globalAlpha=1;my+=sz*.3}
+ L.msgBot=my;
 }
 
 /* ================= input ================= */
@@ -1059,11 +1062,11 @@ function renderLureSel(){const sel=$('lureSel');const own=LURES.filter(l=>(S.lur
  sel.disabled=F.st==='fight'||F.st==='wait';
  $('digBtn').classList.toggle('hidden',!['pond','river','lake'].includes(S.loc));
  $('leaderWrap').classList.toggle('hidden',!S.extras.leader);$('leader').checked=!!S.leader;
- const r=gear('rod'),e=gear('reel'),l=gear('line');$('gearLine').innerHTML=`<button id="tackleBtn" title="Swap your rod, reel or line">🧰 Tackle</button> <span class="gtx">🎣 ${r.name} · 🌀 ${e.name} (max drag ${e.drag} lb) · 🧵 ${l.name} · ${lineCap()} yd on the spool</span>`;
+ const r=gear('rod'),e=gear('reel'),l=gear('line');$('gearLine').innerHTML=`<span class="gtx">🎣 ${r.name} · 🌀 ${e.name} (max drag ${e.drag} lb) · 🧵 ${l.name} · ${lineCap()} yd on the spool</span>`;
  $('drag').value=S.drag;updDrag();
 }
 $('lureSel').addEventListener('change',e=>{S.lure=e.target.value;e.target.blur()});
-$('gearLine').addEventListener('click',e=>{if(e.target.closest('#tackleBtn')){e.target.blur();if(F.st==='wait'||F.st==='cast'||F.st==='charge'){msg('Reel in your line first, then change tackle 🧰','#ffd27d',2.5);return}openPanel('tackle')}});
+$('tackleBtn').addEventListener('click',e=>{e.currentTarget.blur();if(F.st==='wait'||F.st==='cast'||F.st==='charge'){msg('Reel in your line first, then change tackle 🧰','#ffd27d',2.5);return}openPanel('tackle')});
 let tipI=0;function rotateTip(){$('tip').innerHTML='💡 '+TIPS[tipI%TIPS.length];tipI++}
 setInterval(rotateTip,12000);
 

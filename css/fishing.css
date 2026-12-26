@@ -56,7 +56,7 @@
   grid-template-areas:"row" "act" "gear" "tip";gap:6px;padding:8px 10px;border-radius:16px}
  #fishCtl .ctlRow{gap:6px 12px}
  #fishCtl .ctlRow>label:first-child{order:0}
- #fishCtl #digBtn{order:1}
+ #fishCtl #digBtn,#fishCtl #tackleBtn{order:1}
  #fishCtl .ctlRow>label:nth-child(2){order:2}
  #fishCtl #leaderWrap{order:3}
  #fishCtl .ctlRow>label:first-child{flex:1 1 auto;min-width:0}
@@ -77,10 +77,12 @@
  #fishCtl #dragTxt{min-width:9.5em}
  #fishCtl #digBtn{padding:8px 11px}
  #fishCtl #digBtn span{display:none}
+ #fishCtl #tackleBtn{padding:8px 11px}
+ #fishCtl #tackleBtn span{display:none}
  #fishView #actBtn{min-height:52px;font-size:18px}
 }
 @media (max-height:430px) and (min-width:701px){
- #fishCtl #gearLine .gtx{display:none}
+ #fishCtl #gearLine{display:none}
 }
 
 /* ---- catch pop-up (rendered inside the shared #modal by showCatch) ---- */
@@ -112,9 +114,15 @@
 #fishCtl label .dragStep{margin:0 2px}
 
 /* ---- 🧰 tackle box (button in the gear line + its panel) ---- */
-#fishCtl #tackleBtn{min-height:30px;padding:3px 10px;margin-right:4px;border:0;border-radius:8px;background:#2d6a8f;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;vertical-align:middle}
+#fishCtl #tackleBtn{min-height:42px;padding:8px 14px;border:0;border-radius:10px;background:#2d6a8f;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #fishCtl #tackleBtn:hover{filter:brightness(1.15)}
 .p-tackle .tbH{margin:12px 0 4px;font-size:16px}
 .p-tackle .tbRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.06)}
 .p-tackle .tbRow.eq{background:rgba(76,209,135,.16);outline:1px solid rgba(76,209,135,.45)}
 .p-tackle .tbRow button{min-height:40px;min-width:64px}
+@media (max-height:560px) and (min-width:701px){ /* short landscape: 🧰 sits beside the bait picker so the bar doesn't grow a row */
+ #fishCtl #tackleBtn{order:1}
+ #fishCtl .ctlRow>label:nth-child(2){order:2}
+ #fishCtl #digBtn{order:3}
+ #fishCtl #leaderWrap{order:4}
+}

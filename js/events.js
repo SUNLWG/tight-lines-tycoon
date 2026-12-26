@@ -254,7 +254,8 @@ function drawScene(c,t){
  if(!fishingHere())return;
  // the action sits toward the right, out past where you cast, just off the horizon
  const pR=typeof fishL!=='undefined'&&!fishL.stack&&fishL.panelX?fishL.panelX/fishL.k:W; // keep the action left of the side panel
- const hatchy=!!cur.fl.hatch,cx=Math.max(W*.4,Math.min(Math.max(W*.62,W-Math.min(190,W*.24)),pR-150)),cy=HZ+(hatchy?34:16),rx=Math.min(hatchy?170:125,W*.2),ry=hatchy?24:11;
+ const hatchy=!!cur.fl.hatch,rx=Math.min(hatchy?170:125,W*.2),ry=hatchy?24:11,cy=HZ+(hatchy?34:16);
+ const x0=standXY()[0]+90,cx=Math.max(x0+rx*.8,Math.min(Math.max(W*.62,W-Math.min(190,W*.24)),pR-150)); // out past where you cast, never on the shore or the angler
  c.save();c.globalAlpha=fadeA();
  if(hatchy)hatch(c,t,cx,cy,rx,ry,1.25,10);
  else bait(c,t,cx,cy,rx,ry,1.1,isNight()?13:11);
@@ -263,7 +264,9 @@ function drawScene(c,t){
  const left=Math.max(0,Math.ceil(cur.left)),tag=icon()+' FRENZY '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  const u=1/(typeof fishL!=='undefined'&&fishL.k||1); // scene units per CSS px: keep the tag 13 px on screen
  c.font='900 '+Math.round(13*u)+'px system-ui,-apple-system,sans-serif';c.textAlign='center';c.textBaseline='middle';
- const tw=c.measureText(tag).width+14*u,ty=HZ-28,tx=Math.min(W-tw/2-6,pR-tw/2-8,cx);
+ let ty=HZ-28;
+ if(typeof fishL!=='undefined'&&!fishL.stack&&fishL.msgTop!=null){const top=fishL.msgTop/fishL.k-12*u,bot=fishL.msgBot/fishL.k+12*u;if(ty+10*u>top&&ty-10*u<bot)ty=Math.max(bot,cy+ry+14*u)} // keep the tag out of the message band
+ const tw=c.measureText(tag).width+14*u,tx=Math.min(W-tw/2-6,pR-tw/2-8,cx);
  c.fillStyle=cur.left<25&&Math.sin(t*10)>0?'rgba(214,48,49,.9)':'rgba(255,122,26,.88)';rrect(c,tx-tw/2,ty-10*u,tw,20*u,10*u);c.fill();
  c.fillStyle='#fff';c.fillText(tag,tx,ty+1);c.textBaseline='alphabetic';
  c.restore();
