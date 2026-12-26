@@ -19,7 +19,7 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 - **Animated aquarium tank**: watch your aquarium fish swim and tap them for fun facts.
 - **Daily challenges** with a day streak, and a **Trophy Room** of your personal bests compared to the real world records.
 - **Save codes** (🎯 Goals → ⚙️ Game): copy your whole game to another device, or download a backup.
-- Nature sounds and music that change with the island, time of day and weather.
+- Nature sounds and music that change with the island, time of day and weather. The music is played on modelled instruments (guitar, kalimba, flute, marimba, strings) with human-style timing, and it takes breaks so you can hear the birds and the water.
 
 ## Controls
 World: **WASD / arrows** walk · **E / Enter / Space** use · tap to walk on phones.
