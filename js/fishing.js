@@ -124,8 +124,8 @@ function land(){
  if(typeof Quests!=='undefined')try{Quests.onCatch(f.s,f.w)}catch(e){console.error(e)}
  let record=false;if(f.w>f.s.rec&&f.w>(S.records[f.s.id]||0)){record=true;S.records[f.s.id]=f.w}
  if(S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(f.s.id))tourAdd(f.s,f.w);
- // light-tackle bonus: a fish heavier than your line's breaking strength (like the real line-class records)
- let lt=null;{const test=(gear('line')||{}).test;if(test&&f.w>2*test&&!f.s.prot&&fishValue(f.s,f.w)>0){const x=Math.min(1,.25*(f.w/test-1));lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
+ // light-tackle bonus: a fish over twice your line's breaking strength, on a light line class (30 lb test or less), like the real line-class records
+ let lt=null;{const test=(gear('line')||{}).test;if(test&&test<=30&&f.w>2*test&&!f.s.prot&&fishValue(f.s,f.w)>0){const x=Math.min(1,.25*(f.w/test-1));lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
  checkAch();showCatch(f.s,f.w,{first,pb,record,lt});F.fight=null;setAct();
 }
 
@@ -847,7 +847,7 @@ function draw(t){
  fishWater(c,t,s2,sun,far,pf);
  fishBlit(fishLayer('midU',0,HZ,W,H-HZ,fishMidUnder));
  // decor fish
- for(const d of decor){d.x+=d.v*d.dir*(1/60);if(d.x<280&&d.dir<0||d.x>W+60&&d.dir>0){d.dir*=-1}drawFish(c,d.s,d.x,d.y,d.L,d.dir,.55,true)}
+ for(const d of decor){d.x+=d.v*d.dir*dtA;if(d.x<280&&d.dir<0||d.x>W+60&&d.dir>0){d.dir*=-1}drawFish(c,d.s,d.x,d.y,d.L,d.dir,.55,true)}
  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.4;const wv=S.weather==='wind'?2:1;
  for(let i=0;i<14;i++){const y=HZ+8+i*i*1.5;const off=(t*(10+i*3)*wv)%80;c.beginPath();for(let x=-80+off;x<W;x+=80){c.moveTo(x,y);c.quadraticCurveTo(x+10,y-2*wv,x+20,y)}c.stroke()}
  fishWaterLive(c,t);
@@ -873,7 +873,7 @@ function draw(t){
   drawFish(c,f.s,fx,fy,fl,-1,al,sil,rot);
   if(f.slip&&Math.random()<.4)parts.push({x:fx+rnd(-10,10),y:targetXY(f.dist).y,vx:rnd(-20,20),vy:-30,t:.3,c:'rgba(230,245,255,.8)'})}
  // particles
- const dt=1/60;parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;c.fillStyle=p.c;c.fillRect(p.x,p.y,3,3)}
+ const dt=dtA;parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;c.fillStyle=p.c;c.fillRect(p.x,p.y,3,3)}
  // rain
  if(S.weather==='rain'){c.strokeStyle='rgba(200,215,235,.45)';c.lineWidth=1;c.beginPath();const n=Math.min(260,Math.round(90*W*H/(960*480)));for(let i=0;i<n;i++){const x=(i*97+t*300)%W,y=(i*53+t*600)%H;c.moveTo(x,y);c.lineTo(x-4,y+12)}c.stroke()}
  // night
@@ -910,12 +910,32 @@ function bar(x,y,w,h,frac,col,bg='rgba(0,0,0,.45)'){ctx.fillStyle=bg;ctx.fillRec
 function fishFont(size,bold){return(bold?'bold ':'')+Math.round(size)+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'}
 function fishFit(s,maxW){if(!maxW||ctx.measureText(s).width<=maxW)return s;const a=Array.from(s);while(a.length>1&&ctx.measureText(a.join('')+'…').width>maxW)a.pop();return a.join('')+'…'}
 function fishWrap(s,maxW){const words=String(s).split(' '),out=[];let line='';for(const w of words){const tryL=line?line+' '+w:w;if(line&&ctx.measureText(tryL).width>maxW){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out}
-function txt(s,x,y,size=15,col='#fff',align='left',bold=true,maxW=0){ctx.font=fishFont(size,bold);ctx.textAlign=align;s=fishFit(s,maxW);ctx.save();ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=4;ctx.shadowOffsetY=1;ctx.fillStyle=col;ctx.fillText(s,x,y);ctx.fillText(s,x,y);ctx.restore();return ctx.measureText(s).width}
+function txtRaw(c,s,x,y,col){c.save();c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=4;c.shadowOffsetY=1;c.fillStyle=col;c.fillText(s,x,y);c.fillText(s,x,y);c.restore()}
+/* HUD text with a soft shadow. The blurred shadow is the slowest part of the HUD, so a label that is drawn the same way
+ two frames running is painted once into a small sprite (same font, shadow and sub-pixel offset) and then just copied. */
+const txtC={m:new Map(),seen:new Map(),frame:0,free:[]};
+function txt(s,x,y,size=15,col='#fff',align='left',bold=true,maxW=0){
+ const font=fishFont(size,bold),dpr=fishL.dpr,X=x*dpr,Y=y*dpr,ix=Math.floor(X),iy=Math.floor(Y),qx=Math.round((X-ix)*64),qy=Math.round((Y-iy)*64);
+ const key=font+'|'+col+'|'+align+'|'+maxW+'|'+dpr+'|'+qx+','+qy+'|'+s;
+ let e=txtC.m.get(key);
+ if(e&&ctx.globalAlpha===1){txtC.m.delete(key);txtC.m.set(key,e);ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(e.cv,ix-e.ax,iy-e.ay);ctx.setTransform(dpr,0,0,dpr,0,0);return e.w}
+ ctx.font=font;ctx.textAlign=align;const fs=fishFit(s,maxW),mt=ctx.measureText(fs),w=mt.width;
+ if(ctx.globalAlpha!==1||!(dpr>0)){txtRaw(ctx,fs,x,y,col);return w}
+ const last=txtC.seen.get(key);txtC.seen.set(key,txtC.frame);if(txtC.seen.size>400)txtC.seen.clear();
+ if(last===undefined||txtC.frame-last>1){txtRaw(ctx,fs,x,y,col);return w} // only cache labels that stay the same
+ const pad=8,asc=Math.max(mt.actualBoundingBoxAscent||0,size*1.2),dsc=Math.max(mt.actualBoundingBoxDescent||0,size*.5);
+ const off=align==='center'?w/2:align==='right'||align==='end'?w:0,lft=Math.max(mt.actualBoundingBoxLeft||0,off),rgt=Math.max(mt.actualBoundingBoxRight||0,w-off);
+ const ax=Math.ceil((pad+lft)*dpr),ay=Math.ceil((pad+asc)*dpr);
+ const cv2=txtC.free.pop()||document.createElement('canvas');cv2.width=ax+Math.ceil((rgt+pad)*dpr)+1;cv2.height=ay+Math.ceil((dsc+pad)*dpr)+1;
+ const c2=cv2.getContext('2d');c2.setTransform(dpr,0,0,dpr,ax+qx/64,ay+qy/64);c2.font=font;c2.textAlign=align;txtRaw(c2,fs,0,0,col);
+ e={cv:cv2,ax,ay,w};txtC.m.set(key,e);
+ if(txtC.m.size>80){const k0=txtC.m.keys().next().value,o=txtC.m.get(k0);txtC.m.delete(k0);if(txtC.free.length<8)txtC.free.push(o.cv)}
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cv2,ix-ax,iy-ay);ctx.setTransform(dpr,0,0,dpr,0,0);return w}
 function fishBox(x,y,w,h,fill,r=12){const c=ctx;c.fillStyle=fill;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}c.fill()}
 const FISH_PERIOD={dawn:'Dawn 🌅',day:'Daytime',dusk:'Dusk 🌇',night:'Night 🌙'};
 function fishMMSS(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function fishHotList(){if(!F.spot||!F.spot.mods)return[];return Object.entries(F.spot.mods).filter(([id,m])=>SP[id]&&m>1).sort((a,b)=>b[1]-a[1]).map(([id])=>SP[id].n)}
-function drawHUD(t){
+function drawHUD(t){txtC.frame++;
  const c=ctx,L=fishL,u=L.u,vw=L.vw,pad=10,loc=LOC[S.loc];
  const fighting=F.st==='fight'&&F.fight;
  const pw=L.stack?Math.min(vw-2*pad,480):Math.min(Math.round(340*u),Math.round(vw*.46));
@@ -962,12 +982,13 @@ function drawHUD(t){
   txt('Tension '+f.T.toFixed(1)+' lb  (drag '+D.toFixed(1)+' · breaks at '+Lt+')',x,y+58*u,14*u,'#e8f4ff','left',false,w);
   const lw=112*u;txt('🐟 Fish energy',x,y+80*u,14*u,'#ffccbc','left',false,lw);bar(x+lw,y+69*u,w-lw,12*u,f.stam/100,'#ff8a65');
   const cap=lineCap();txt('🧵 Line out',x,y+102*u,14*u,'#e8f4ff','left',false,lw);bar(x+lw,y+91*u,w-lw,12*u,f.dist/cap,f.dist/cap>.8?'#ff5252':'#64b5f6');
-  txt(Math.round(Math.max(0,f.dist))+' / '+cap+' yd',x,y+124*u,14*u,'#e8f4ff','left',false);
-  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip)hint='Drag screaming! 🔊';else if(f.w>=40&&f.dist<8)hint='🧤 Leader up — reel!';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
-  {const ld=f.w>=40&&f.dist<8&&!f.slip&&f.phase!=='jump'; // big-game finish: the leader is up, the mate reaches for it
+  const ydW=txt(Math.round(Math.max(0,f.dist))+' / '+cap+' yd',x,y+124*u,14*u,'#e8f4ff','left',false);
+  let hint='';if(f.phase==='jump')hint='JUMP — let go!';else if(f.slackT>.5)hint='SLACK! Reel!';else if(f.slip&&f.dist>lineCap()*.7)hint='Running out of line — tighten drag ⬆';else if(f.slip&&f.phase==='run')hint='Let it run — don’t touch the drag!';else if(f.slip)hint='Drag screaming! 🔊';else if(f.w>=40&&f.dist<8&&f.stam<=25)hint='🧤 Leader up — reel!';else if(f.stam<=0)hint='It’s tired — reel it in!';else if(f.phase==='charge')hint='Coming at you — REEL!';else if(f.skip)hint='Skipping it in! 🐟';
+  {const ld=f.w>=40&&f.dist<8&&f.stam<=25&&!f.slip&&f.phase!=='jump'; // big-game finish: the leader is up, the mate reaches for it
    if(ld&&!f.leader){f.leader=1;tone(880,.12,'triangle',.1);tone(1175,.18,'triangle',.1,0,.12)}
    if(ld)txt('🧤 LEADER!',L.stack?vw/2:px/2,L.ctlY-(L.short?44:60)*u,(L.short?26:34)*u,'#ffd23f','center',true,L.stack?vw*.8:px*.9)}
-  if(hint)txt(hint,x+w,y+124*u,15*u,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,w*.6);ry+=142*u}
+  if(hint){const hw=Math.floor(w-ydW-10*u);let hs=15*u;c.font=fishFont(hs,true);while(hs>11*u&&c.measureText(hint).width>hw){hs--;c.font=fishFont(hs,true)} // narrow phones: shrink the tip a little instead of cutting it off
+   txt(hint,x+w,y+124*u,hs,f.phase==='jump'||f.slackT>.5?'#ffeb3b':'#c9ffe0','right',true,hw)}ry+=142*u}
  // ---- bottom prompt (just above the controls bar)
  const touch=typeof isTouch!=='undefined'&&isTouch;const cx=vw/2,by=L.ctlY-16,bw=vw-24;
  if(F.st==='idle')txt(touch?'Hold the button to cast':'Hold SPACE or the button to cast  ·  Esc = leave',cx,by,16*u,'#fff','center',true,bw);
@@ -1018,10 +1039,11 @@ addEventListener('keydown',e=>{if(!fishActive()||!$('modal').classList.contains(
 const fishKeysDown=new Set();
 addEventListener('keyup',e=>{fishKeysDown.delete(e.code);if(e.code==='Space'&&fishActive()){e.preventDefault();release()}});
 addEventListener('blur',()=>{F.reeling=false;if(F.st==='charge')releaseCast()});
-function setAct(){const b=act;b.classList.remove('hook','reel');
- if(F.st==='idle'){b.textContent='🎣 HOLD TO CAST'}else if(F.st==='charge'){b.textContent='🎯 Let go to cast!'}else if(F.st==='cast'){b.textContent='…'}
- else if(F.st==='wait'){b.textContent=F.bite?'‼️ SET THE HOOK! ‼️':'⏳ Wait for the bite…';if(F.bite)b.classList.add('hook')}
- else if(F.st==='fight'){b.textContent=F.reeling?'🌀 REELING…':'🎣 HOLD TO REEL';b.classList.add('reel')}else b.textContent='🎉 Nice catch!';
+function setAct(){const b=act;let t,c='';  // called 4×/s: touch the button only when its text or look changes
+ if(F.st==='idle')t='🎣 HOLD TO CAST';else if(F.st==='charge')t='🎯 Let go to cast!';else if(F.st==='cast')t='…';
+ else if(F.st==='wait'){t=F.bite?'‼️ SET THE HOOK! ‼️':'⏳ Wait for the bite…';if(F.bite)c='hook'}
+ else if(F.st==='fight'){t=F.reeling?'🌀 REELING…':'🎣 HOLD TO REEL';c='reel'}else t='🎉 Nice catch!';
+ if(b.textContent!==t)b.textContent=t;b.classList.toggle('hook',c==='hook');b.classList.toggle('reel',c==='reel');
  $('leaveBtn').classList.toggle('busy',F.st==='fight')}
 
 /* ================= controls bar ================= */
@@ -1045,7 +1067,7 @@ setInterval(rotateTip,12000);
 /* ================= full-screen layout ================= */
 function fishResize(){
  const L=fishL,vw=Math.max(240,window.innerWidth||960),vh=Math.max(240,window.innerHeight||540);
- L.vw=vw;L.vh=vh;L.dpr=Math.min(window.devicePixelRatio||1,2.5);
+ L.vw=vw;L.vh=vh;L.dpr=dprCap(2);
  L.u=clamp(Math.min(vw,vh)/600,1,1.35);
  L.stack=vw<820&&vh>vw*.9;L.short=!L.stack&&vh<560;
  const lb=$('leaveBtn');lb.textContent=vw<600?'🚶 Leave':'🚶 Leave spot';

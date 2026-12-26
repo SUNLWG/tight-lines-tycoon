@@ -86,7 +86,7 @@ let travel=null;
 let fx=[];                              // transient effects (splashes, jumps, smoke…)
 let life=[];                            // ambient creatures
 let clouds=[];
-let rain=[];
+let rain=[],rainT=0; // rain streaks; rainT = time of the last rain step (moves by real time, so it keeps speed at any frame rate)
 let lmCanvas=null;                      // night light-map (screen sized)
 let tNow=0,fishJumpT=2,lifeT=0;
 let talkNpc=null;
@@ -985,7 +985,7 @@ function load(locId){
 }
 function resize(){
  if(!cv)return;
- vw=Math.max(200,window.innerWidth);vh=Math.max(200,window.innerHeight);dpr=Math.min(2,window.devicePixelRatio||1);
+ vw=Math.max(200,window.innerWidth);vh=Math.max(200,window.innerHeight);dpr=dprCap(2);
  cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
  const ppt=cl(Math.min(vw/16,vh/9),40,96);z=ppt/TS;
  lmCanvas=null;
@@ -1086,7 +1086,7 @@ function useInter(it){
   npc:()=>{const n=it.n;P.dir=faceTo(n.x-P.x,n.y-P.y);if(n.mode!=='fish')n.dir=faceTo(P.x-n.x,P.y-n.y);if(questsOn())Quests.talk(M.id,n.name)}
  }[it.kind];
  if(go)go();
- promptKey='';setPrompt(null);
+ setPrompt(null);promptKey=''; // hide the button now (setPrompt only hides while promptKey is set), then let it pop up again later
 }
 const faceTo=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');
 
@@ -1215,6 +1215,16 @@ function draw(t){
  const s=z*dpr,ox=Math.round(cam.x*s)/s,oy=Math.round(cam.y*s)/s;
  c.setTransform(s,0,0,s,-ox*s,-oy*s);
  const vx0=ox,vy0=oy,vx1=ox+vw/z,vy1=oy+vh/z;
+ // 1-3. static layers: water colours, foam ring, ground. They are blitted 1:1 from screen-resolution chunks
+ // (rescaling the big caches every frame was ~75% of the frame time on software-rendered canvases)
+ if(chkOn){
+  chkBegin(s);const OX=Math.round(cam.x*s),OY=Math.round(cam.y*s);
+  c.setTransform(1,0,0,1,0,0);chkLayer(c,0,OX,OY);
+  c.setTransform(s,0,0,s,-ox*s,-oy*s);drawWaterAnim(c,t,vx0,vy0,vx1,vy1);
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=.4+.25*Math.sin(t*1.7);chkLayer(c,1,OX,OY);c.globalAlpha=1;
+  chkLayer(c,2,OX,OY);chkPrefetch(OX,OY);
+  c.setTransform(s,0,0,s,-ox*s,-oy*s);
+ }else{
  // 1. water colours (tiny canvas smoothed up)
  {const a0=Math.max(0,Math.floor(vx0/TS)-1),b0=Math.max(0,Math.floor(vy0/TS)-1),a1=Math.min(M.w,Math.ceil(vx1/TS)+1),b1=Math.min(M.h,Math.ceil(vy1/TS)+1);
   if(a1>a0&&b1>b0)c.drawImage(M.water,a0,b0,a1-a0,b1-b0,a0*TS,b0*TS,(a1-a0)*TS,(b1-b0)*TS)}
@@ -1225,6 +1235,7 @@ function draw(t){
  // 3. ground cache
  const cs=M.cs,sx0=Math.max(0,Math.floor(vx0)),sy0=Math.max(0,Math.floor(vy0)),sx1=Math.min(M.w*TS,Math.ceil(vx1)+1),sy1=Math.min(M.h*TS,Math.ceil(vy1)+1);
  if(sx1>sx0&&sy1>sy0)c.drawImage(M.ground,sx0*cs,sy0*cs,(sx1-sx0)*cs,(sy1-sy0)*cs,sx0,sy0,sx1-sx0,sy1-sy0);
+ }
  // 4. on-water effects + spot markers
  drawFxLow(c,t);
  for(const sp of M.spots)drawSpotMarker(c,sp,t);
@@ -1253,6 +1264,47 @@ function draw(t){
  if(typeof Events!=='undefined')try{Events.drawScreen(c,t,M,toScr,vw,vh)}catch(e){} // feeding frenzy hook (events.js): FRENZY tag / edge arrow (over the minimap)
  if(travel)drawTravel(c,t);
  if(typeof Pets!=='undefined')try{Pets.drawTop(c,t)}catch(e){} // PETS hook: name tag, trick sparkles, riding in the boat
+}
+/* ---- screen-resolution chunk cache of the static layers ----
+ Each layer (0 water colour, 1 foam ring, 2 ground) is cut into CH×CH device-pixel chunks, resampled once from the
+ island caches at the current zoom, then copied 1:1 at whole-pixel offsets every frame (same pixels as resampling the
+ big caches each frame, a fraction of the cost). Chunks outside the view are recycled; chunks within CHP device px of the
+ view are pre-rendered a few per frame so walking rarely waits on a new chunk. */
+const CH=256,CHP=96;let chkOn=true,chk=new Map(),chkPool=[],chkS=0,chkSrc=null,chkF=0,chkNX=0,chkNY=0,chkMade=0;
+function chkBegin(s){
+ if(chkS!==s||chkSrc!==M.ground){for(const e of chk.values())if(e.c)chkPool.push(e.c);chk.clear();chkS=s;chkSrc=M.ground}
+ chkF++;chkNX=Math.ceil((cv.width+2*CHP)/CH)+1;chkNY=Math.ceil((cv.height+2*CHP)/CH)+1;
+}
+function chkRender(L,i,j){
+ chkMade++;const s=chkS,k=chkPool.pop()||mkCanvas(CH,CH),x=k.getContext('2d');
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,CH,CH);x.setTransform(s,0,0,s,-i*CH,-j*CH);x.imageSmoothingEnabled=true;
+ const wx0=i*CH/s,wy0=j*CH/s,wx1=(i+1)*CH/s,wy1=(j+1)*CH/s,MW=M.w*TS,MH=M.h*TS;
+ if(L===0){const a0=Math.max(0,Math.floor(wx0/TS)-1),b0=Math.max(0,Math.floor(wy0/TS)-1),a1=Math.min(M.w,Math.ceil(wx1/TS)+1),b1=Math.min(M.h,Math.ceil(wy1/TS)+1);
+  if(a1>a0&&b1>b0)x.drawImage(M.water,a0,b0,a1-a0,b1-b0,a0*TS,b0*TS,(a1-a0)*TS,(b1-b0)*TS)}
+ else if(L===1){const fs=M.foam.width/MW,x0=Math.max(0,wx0-8),y0=Math.max(0,wy0-8),x1=Math.min(MW,wx1+8),y1=Math.min(MH,wy1+8);
+  if(x1>x0&&y1>y0)x.drawImage(M.foam,x0*fs,y0*fs,(x1-x0)*fs,(y1-y0)*fs,x0,y0,x1-x0,y1-y0)}
+ else{const cs=M.cs,x0=Math.max(0,Math.floor(wx0)-2),y0=Math.max(0,Math.floor(wy0)-2),x1=Math.min(MW,Math.ceil(wx1)+2),y1=Math.min(MH,Math.ceil(wy1)+2);
+  if(x1>x0&&y1>y0)x.drawImage(M.ground,x0*cs,y0*cs,(x1-x0)*cs,(y1-y0)*cs,x0,y0,x1-x0,y1-y0)}
+ return k;
+}
+// what a chunk area holds, from the tile map: land tiles / all tiles within one tile of it, docks, flat decorations
+function chkInfo(i,j){const key='i'+i+','+j;let r=chk.get(key);if(r)return r;
+ const s=chkS,wx0=i*CH/s-TS,wy0=j*CH/s-TS,wx1=(i+1)*CH/s+TS,wy1=(j+1)*CH/s+TS;let land=0,n=0,dock=false;
+ for(let y=Math.floor(wy0/TS);y<=Math.floor(wy1/TS);y++)for(let x=Math.floor(wx0/TS);x<=Math.floor(wx1/TS);x++){n++;if(!isWater(bAt(M,x,y)))land++;const t=tAt(M,x,y);if(t===PLANK||t===BRIDGE)dock=true}
+ const pad=120,flat=M.flat.some(f=>f.x>wx0-pad&&f.x<wx1+pad&&f.y>wy0-pad&&f.y<wy1+pad);
+ r={info:1,skip:[land===n,land===0||land===n,land===0&&!dock&&!flat]};chk.set(key,r);return r}
+function chkGet(L,i,j){const key=(L*4096+j)*4096+i;let e=chk.get(key);if(!e){e={c:chkInfo(i,j).skip[L]?null:chkRender(L,i,j),f:0};chk.set(key,e)}e.f=chkF;return e.c}
+function chkRange(OX,OY,pad){const NI=Math.ceil(M.w*TS*chkS/CH),NJ=Math.ceil(M.h*TS*chkS/CH);
+ return[Math.max(0,Math.floor((OX-pad)/CH)),Math.max(0,Math.floor((OY-pad)/CH)),Math.min(NI-1,Math.floor((OX+cv.width-1+pad)/CH)),Math.min(NJ-1,Math.floor((OY+cv.height-1+pad)/CH))]}
+function chkLayer(c,L,OX,OY){const[i0,j0,i1,j1]=chkRange(OX,OY,0);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=chkGet(L,i,j);if(k)c.drawImage(k,i*CH-OX,j*CH-OY)}}
+function chkPrefetch(OX,OY){
+ let budget=3;const[i0,j0,i1,j1]=chkRange(OX,OY,CHP);
+ for(let j=j0;j<=j1&&budget>0;j++)for(let i=i0;i<=i1&&budget>0;i++)for(let L=0;L<3&&budget>0;L++){const key=(L*4096+j)*4096+i,e=chk.get(key);if(e)e.f=chkF;else if(chkGet(L,i,j))budget--}
+ // recycle chunks that are far from the view (memory stays at ~3 layers × the view plus a margin)
+ const lim=3*chkNX*chkNY+6;
+ let live=0;for(const e of chk.values())if(e.c)live++;
+ if(live>lim){const old=[...chk.entries()].filter(([,e])=>e.c&&e.f<chkF).sort((a,b)=>a[1].f-b[1].f);for(const[k,e]of old){if(live<=lim)break;chk.delete(k);chkPool.push(e.c);live--}}
+ if(chkPool.length>8)chkPool.length=8;
 }
 function drawObj(c,o,t,dk){
  switch(o.k){
@@ -1368,7 +1420,8 @@ function drawAtmosphere(c,t,dk){
  if(S.weather==='rain'){
   if(rain.length<160)for(let i=rain.length;i<160;i++)rain.push({x:Math.random()*W,y:Math.random()*H,v:600+Math.random()*300,l:10+Math.random()*12});
   c.strokeStyle='rgba(200,220,255,.45)';c.lineWidth=1.2;c.beginPath();
-  for(const r of rain){r.y+=r.v/60;r.x-=r.v/60*.25;if(r.y>H){r.y=-20;r.x=Math.random()*(W+100)}if(r.x<-20)r.x=W+10;c.moveTo(r.x,r.y);c.lineTo(r.x+r.l*.25,r.y-r.l)}
+  const rdt=Math.min(.1,Math.max(0,t-(rainT||t)));rainT=t;
+  for(const r of rain){r.y+=r.v*rdt;r.x-=r.v*rdt*.25;if(r.y>H){r.y=-20;r.x=Math.random()*(W+100)}if(r.x<-20)r.x=W+10;c.moveTo(r.x,r.y);c.lineTo(r.x+r.l*.25,r.y-r.l)}
   c.stroke();
  }else if(rain.length)rain=[];
 }
@@ -1511,5 +1564,5 @@ function isBusy(){return!!travel}
 
 return{init,load,update,draw,travelTo,isBusy,travelP:()=>travel?travel.t/TRAVEL_DUR:0,
  // debugging helpers (not part of the game contract)
- _dbg:{build,maps,player:P,boxFree,get ptrHits(){return ptrHits},get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
+ _dbg:{build,maps,get chunks(){let n=0;for(const e of chk.values())if(e.c)n++;return{on:chkOn,n,pool:chkPool.length,made:chkMade,px:n*CH*CH}},set chunksOn(v){chkOn=!!v},player:P,boxFree,get ptrHits(){return ptrHits},get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
 })();

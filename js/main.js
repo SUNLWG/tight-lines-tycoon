@@ -2,6 +2,7 @@
 /* ================= app modes & main loop =================
  APP.mode: 'world' (walking around the island) or 'fish' (full-screen fishing at a spot). */
 const APP={mode:'world'};
+const modalEl=$('modal');let bgSkip=0;
 let lastT=performance.now(),tacc=0,isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 function enterFishing(spotId){
  if(APP.mode==='fish')return;
@@ -16,14 +17,29 @@ function exitFishing(){
  document.body.classList.remove('fishing');$('fishView').classList.add('hidden');
  return true;
 }
+/* frame-time watcher: when more than half of the frames in a 3-second window take over 40 ms (under 25 fps: a slow Chromebook,
+ tablet or phone), switch on low-power mode for the rest of this visit (dprCap() in core.js, body.lowfx in style.css).
+ Fast devices never change; 30 fps power-saving screens (~33 ms frames) don't count as slow. */
+const PERF={warm:4,n:0,slow:0,ms:0};
+function perfWatch(ms){
+ if(LOWFX||document.hidden||ms>1500)return;          // ignore tab switches
+ if(PERF.warm>0){PERF.warm-=ms/1000;return}           // let the game finish starting up
+ PERF.n++;PERF.ms+=ms;if(ms>40)PERF.slow++;
+ if(PERF.ms<3000)return;
+ if(PERF.slow*2>PERF.n){LOWFX=true;document.body.classList.add('lowfx');dispatchEvent(new Event('resize'))}
+ PERF.n=PERF.slow=PERF.ms=0;
+}
 function loop(now){
+ perfWatch(now-lastT);
  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
  advance(dt*2);
  addMoney(income()*dt);
  if(S.lucky>0)S.lucky=Math.max(0,S.lucky-dt);
  if(S.tour&&Date.now()>=S.tour.end)tourEnd();
- if(APP.mode==='fish'){fishUpdate(dt);draw(t)}
- else{World.update(dt);World.draw(t)}
+ // while a pop-up's dark backdrop covers the view, repaint the view behind it at ~15 fps (it only shows dimmed at the edges)
+ const bg=modalEl.classList.contains('hidden')||(++bgSkip&3)===0;
+ if(APP.mode==='fish'){fishUpdate(dt);if(bg)draw(t)}
+ else{World.update(dt);if(bg)World.draw(t)}
  uiTick(dt,t);
  if(typeof Quests!=='undefined')Quests.update(dt);
  if(typeof Ambience!=='undefined')Ambience.update(dt);

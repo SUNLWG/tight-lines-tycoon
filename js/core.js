@@ -31,7 +31,7 @@ function lineCap(){const r=gear('reel'),l=gear('line');return Math.round(r.cap*(
 function dragLb(){return Math.min(S.drag/100*gear('line').test,gear('reel').drag)}
 function discount(){return Math.min(.5,S.biz.shop*.05)}
 function sellMult(){return(1+.15*S.biz.stall)*(S.extras.ice?1.15:1)*(typeof Pets!=='undefined'?Pets.sellMult():1)} // PETS hook: cat +5%
-function repMult(){return 1+S.rep/400}
+function repMult(){return 1+Math.min(S.rep,1200)/400} // capped at ×4 so late-game idle income can't outrun real fishing
 const AQ_LIMIT=[15,80,400,2500];const AQ_COST=[0,6000,45000,300000];
 /* aquarium income per second: rarer, bigger fish from farther islands draw more visitors */
 function aqVal(f){const s=SP[f.id];const tier=LOCS.findIndex(l=>l.id===s.loc)+1;return .15*Math.pow(s.r,2.2)*(1+Math.log10(1+f.w))*tier/4}
@@ -58,3 +58,8 @@ const SFX={plop:()=>{tone(500,.18,'sine',.12,-300)},bite:()=>{tone(220,.25,'tria
 // phone notch / rounded corners: CSS safe-area insets in px, for things drawn on canvas (cached, refreshed on resize)
 let _safe=null;function safeIns(){if(_safe)return _safe;const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(d);const cs=getComputedStyle(d);_safe={t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0};d.remove();return _safe}
 addEventListener('resize',()=>{_safe=null});addEventListener('orientationchange',()=>{_safe=null});
+
+/* low-power mode: switched on by the frame-time watcher in main.js when this device can't keep up.
+ Canvases then use at most 1.5 device pixels per CSS pixel, and the live blur behind the HUD and fishing controls is turned off (body.lowfx in style.css). */
+let LOWFX=false;
+function dprCap(max){return Math.min(LOWFX?Math.min(max,1.5):max,window.devicePixelRatio||1)}

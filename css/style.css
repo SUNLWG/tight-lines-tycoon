@@ -72,7 +72,7 @@ canvas.fishCv{display:block;flex:none}
 /* ---------- HUD bar ---------- */
 #hud{position:fixed;top:0;left:0;right:0;z-index:10;height:calc(var(--hud) + var(--safeT));
  padding:var(--safeT) max(8px,var(--safeR)) 0 max(8px,var(--safeL));display:flex;align-items:center;gap:8px;
- background:linear-gradient(rgba(6,20,32,.88),rgba(6,20,32,.72));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+ background:linear-gradient(rgba(6,20,32,.9),rgba(6,20,32,.78));
  border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 2px 14px rgba(0,0,0,.28)}
 #hud .brand{flex:none;font-weight:900;font-size:18px;white-space:nowrap;letter-spacing:.2px;text-shadow:0 2px 4px #0008}
 #hud .stats{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 2px;

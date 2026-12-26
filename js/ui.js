@@ -300,7 +300,7 @@ function tourAdd(s,w){const T=S.tour;if(!T)return;T.bag.push(w);T.bag.sort((a,b)
  else notify(`🏆 Bag: ${T.bag.length}/${T.n} fish · ${lbOz(T.bag.reduce((a,b)=>a+b,0))}`,'#ffd84a');updTop()}
 function uiTourRivals(def){
  const pickW=()=>{const ws=def.sp.map(id=>RW[SP[id].r]);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SP[def.sp[i]]}return SP[def.sp[0]]};
- return[...RIVALS].sort(()=>Math.random()-.5).slice(0,6).map(name=>{const skill=rnd(.6,1.02);const cnt=Math.random()<.15?Math.floor(def.n*rnd(.3,.8)):def.n+2;const fish=[];
+ return[...RIVALS].sort(()=>Math.random()-.5).slice(0,6).map(name=>{const skill=rnd(.6,1.02);const cnt=Math.random()<.15?Math.max(1,Math.floor(def.n*rnd(.3,.8))):def.n+2;const fish=[];
   for(let i=0;i<cnt;i++){const s=pickW();fish.push({w:s.min+(s.max-s.min)*Math.pow(Math.random(),2.4)*skill,t:Math.random()})}return{name,fish}})}
 // standings at fraction p (0..1) of the tournament: each rival's best n fish caught so far
 function uiTourBoard(T,p){const def=TOURS.find(x=>x.id===T.id)||{n:T.n};const rv=T.rivals||[];
@@ -431,7 +431,7 @@ UI_PANELS.help={wide:false,
  <li><b>Fight:</b> hold to reel. Watch the <b>tension bar</b>: the yellow mark is your <b>drag</b> (${k('↑')}${k('↓')} changes it). If tension hits the end, your line <b>snaps</b>.</li>
  <li><b>Jumps:</b> stop reeling when the fish jumps. <b>Slack:</b> keep reeling when it swims toward you.</li>
  <li><b>Line out:</b> if a fish takes all your line you get <b>spooled</b>. Bigger reels and braid hold more.</li>
- <li>🎖️ <b>Light tackle:</b> land a fish heavier than your line is rated for (like a 10 lb bass on 6 lb line) for a bonus! Real anglers chase “line-class” records the same way.</li>
+ <li>🎖️ <b>Light tackle:</b> land a fish more than twice as heavy as your line is rated for (like a 13 lb bass on 6 lb line) on light line (30 lb test or less) for a bonus! Real anglers chase “line-class” records the same way.</li>
  <li>Press ${k('Esc')} or 🚶 <b>Leave spot</b> to walk away.</li></ol>
  <h3>🧊 Cooler → 💰 Market</h3><ul>
  <li>After a catch choose <b>🧊 Keep in cooler</b>, <b>🌊 Release</b> (earns ⭐ reputation) or <b>🐠 Aquarium</b> (earns money every second — open it to watch your fish swim, and tap one for a fun fact).</li>
@@ -455,21 +455,23 @@ UI_PANELS.help={wide:false,
 function showHelp(){openPanel('help')}
 
 /* ================= HUD ================= */
+// write text only when it changed: an unchanged write still replaces the text node and makes the browser restyle/relayout the HUD
+function uiTxt(el,t){if(el&&el.textContent!==t)el.textContent=t}
 function updTop(){
- $('sMoney').textContent=fmt(S.money);$('sRep').textContent='⭐ '+uiNum(S.rep);
- const n=S.cooler.length,cap=coolerCap();const cc=$('sCooler');cc.textContent='🧊 '+n+'/'+cap;cc.classList.toggle('full',n>=cap);
- const lk=$('sLucky');lk.classList.toggle('hidden',!(S.lucky>0));if(S.lucky>0)lk.textContent='🍀 '+uiMMSS(S.lucky);
- const tc=$('sTour');tc.classList.toggle('hidden',!S.tour);if(S.tour){const T=S.tour;const pl=uiTourPlace();tc.textContent=`🏆 ${uiMMSS((T.end-Date.now())/1000)} · ${pl?['🥇','🥈','🥉'][pl.place-1]||'#'+pl.place:''} ${T.bag.length}/${T.n}${T.loc!==S.loc?' · go to '+LOC[T.loc].icon:''}`;tc.classList.toggle('hurry',T.end-Date.now()<30000)}
- $('sIncome').textContent='+'+uiRate(income())+'/s';$('sClock').textContent=clockTxt();
- const wx=WX[S.weather]||WX.sun;$('sWeather').textContent=wx.ic+' '+wx.n;
- $('btnSound').textContent=S.sound?'🔊':'🔇';
+ uiTxt($('sMoney'),fmt(S.money));uiTxt($('sRep'),'⭐ '+uiNum(S.rep));
+ const n=S.cooler.length,cap=coolerCap();const cc=$('sCooler');uiTxt(cc,'🧊 '+n+'/'+cap);cc.classList.toggle('full',n>=cap);
+ const lk=$('sLucky');lk.classList.toggle('hidden',!(S.lucky>0));if(S.lucky>0)uiTxt(lk,'🍀 '+uiMMSS(S.lucky));
+ const tc=$('sTour');tc.classList.toggle('hidden',!S.tour);if(S.tour){const T=S.tour;const pl=uiTourPlace();uiTxt(tc,`🏆 ${uiMMSS((T.end-Date.now())/1000)} · ${pl?['🥇','🥈','🥉'][pl.place-1]||'#'+pl.place:''} ${T.bag.length}/${T.n}${T.loc!==S.loc?' · go to '+LOC[T.loc].icon:''}`);tc.classList.toggle('hurry',T.end-Date.now()<30000)}
+ uiTxt($('sIncome'),'+'+uiRate(income())+'/s');uiTxt($('sClock'),clockTxt());
+ const wx=WX[S.weather]||WX.sun;uiTxt($('sWeather'),wx.ic+' '+wx.n);
+ uiTxt($('btnSound'),S.sound?'🔊':'🔇');
  uiLive();
 }
 /* live-update money labels, affordable buttons and tournament status inside an open panel */
 function uiLive(){if(!uiPanel)return;const box=$('mbox');
- box.querySelectorAll('[data-live=money]').forEach(e=>e.textContent=fmt(S.money));
- box.querySelectorAll('[data-live=tour]').forEach(e=>e.textContent=uiTourStatus());
- box.querySelectorAll('button[data-cost]').forEach(b=>{b.disabled=S.money<+b.dataset.cost||S.rep<+(b.dataset.rep||0)});
+ const m=fmt(S.money);box.querySelectorAll('[data-live=money]').forEach(e=>uiTxt(e,m));
+ box.querySelectorAll('[data-live=tour]').forEach(e=>uiTxt(e,uiTourStatus()));
+ box.querySelectorAll('button[data-cost]').forEach(b=>{const off=S.money<+b.dataset.cost||S.rep<+(b.dataset.rep||0);if(b.disabled!==off)b.disabled=off});
 }
 function uiTick(dt,t){if(uiPanel==='aquarium')drawAq(t,dt)}
 

@@ -192,7 +192,7 @@ function makeBtn(){
 }
 function badge(){
  const on=!!(S.daily&&claimable());
- if(btn){btn.classList.toggle('dDot',on);btn.title=on?'Daily challenges — reward ready!':'Daily challenges'}
+ if(btn){btn.classList.toggle('dDot',on);const ti=on?'Daily challenges — reward ready!':'Daily challenges';if(btn.title!==ti)btn.title=ti}
  const m=document.getElementById('btnMenu');if(m)m.classList.toggle('dDot',on);
 }
 function css(){

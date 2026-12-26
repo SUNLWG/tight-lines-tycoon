@@ -13,8 +13,8 @@
 /* ---- leave button ---- */
 #fishView #leaveBtn{position:absolute;z-index:4;left:calc(10px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));
  min-height:46px;padding:10px 16px;border-radius:999px;font:800 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
- color:#fff;background:rgba(8,26,42,.8);border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 14px rgba(0,0,0,.35);
- -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer;white-space:nowrap}
+ color:#fff;background:rgba(8,26,42,.84);border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 14px rgba(0,0,0,.35);
+ cursor:pointer;white-space:nowrap}
 #fishView #leaveBtn:hover{background:rgba(20,52,80,.92)}
 #fishView #leaveBtn.busy{opacity:.45;cursor:not-allowed}
 
@@ -23,8 +23,8 @@
  bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:1180px;
  display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,320px);grid-template-areas:"row act" "gear act" "tip tip";
  gap:6px 16px;align-items:center;padding:10px 14px;border-radius:18px;
- background:rgba(7,24,40,.76);border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 28px rgba(0,0,0,.4);
- -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#eaf4fb;font-size:15px;line-height:1.35;touch-action:manipulation}
+ background:rgba(7,24,40,.82);border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 28px rgba(0,0,0,.4);
+ color:#eaf4fb;font-size:15px;line-height:1.35;touch-action:manipulation}
 #fishCtl .ctlRow{grid-area:row;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-width:0}
 #fishCtl label{display:flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap}
 #fishCtl select{width:15em;max-width:60vw;min-height:42px;font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;
