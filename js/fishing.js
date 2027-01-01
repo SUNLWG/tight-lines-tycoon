@@ -126,6 +126,7 @@ function land(){
  if(S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(f.s.id))tourAdd(f.s,f.w);
  // light-tackle bonus: a fish over twice your line's breaking strength, on a light line class (30 lb test or less), like the real line-class records
  let lt=null;{const test=(gear('line')||{}).test;if(test&&test<=30&&f.w>2*test&&!f.s.prot&&fishValue(f.s,f.w)>0){const x=Math.min(1,.25*(f.w/test-1));lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
+ if(typeof Net!=='undefined')try{Net.onCatch(f.s,f.w,{first,pb,record})}catch(e){} // 🌐 online hook (net.js): room tournament points + catch shout-out
  checkAch();showCatch(f.s,f.w,{first,pb,record,lt});F.fight=null;setAct();
 }
 

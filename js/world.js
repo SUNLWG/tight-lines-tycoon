@@ -1245,6 +1245,7 @@ function draw(t){
  for(const n of M.npcs)list.push({y:n.y,n});
  list.push({y:P.y,p:1});
  if(typeof Pets!=='undefined')try{Pets.addDraw(list)}catch(e){} // PETS hook: the pet joins the y-sorted draw list
+ if(typeof Net!=='undefined')try{Net.addDraw(list,drawPerson)}catch(e){} // 🌐 online hook (net.js): friends on this island
  for(const a of life)if(a.k==='crab'||a.k==='duck'||a.k==='loon'||a.k==='heron')list.push({y:a.y,a});
  list.sort((a,b)=>a.y-b.y);
  for(const e of list){if(e.fn)e.fn(c,t);else if(e.p)drawPlayer(c,t);else if(e.n)drawNpc(c,e.n,t);else if(e.a)drawCreature(c,e.a,t);else drawObj(c,e.o,t,dk)}
@@ -1264,6 +1265,7 @@ function draw(t){
  if(typeof Events!=='undefined')try{Events.drawScreen(c,t,M,toScr,vw,vh)}catch(e){} // feeding frenzy hook (events.js): FRENZY tag / edge arrow (over the minimap)
  if(travel)drawTravel(c,t);
  if(typeof Pets!=='undefined')try{Pets.drawTop(c,t)}catch(e){} // PETS hook: name tag, trick sparkles, riding in the boat
+ if(typeof Net!=='undefined')try{Net.drawTop(c,t,toScr,pill)}catch(e){} // 🌐 online hook (net.js): friends' name tags + chat bubbles
 }
 /* ---- screen-resolution chunk cache of the static layers ----
  Each layer (0 water colour, 1 foam ring, 2 ground) is cut into CH×CH device-pixel chunks, resampled once from the
@@ -1562,7 +1564,7 @@ function init(){
 }
 function isBusy(){return!!travel}
 
-return{init,load,update,draw,travelTo,isBusy,travelP:()=>travel?travel.t/TRAVEL_DUR:0,
+return{init,load,update,draw,travelTo,isBusy,me:()=>P,travelP:()=>travel?travel.t/TRAVEL_DUR:0,
  // debugging helpers (not part of the game contract)
  _dbg:{build,maps,get chunks(){let n=0;for(const e of chk.values())if(e.c)n++;return{on:chkOn,n,pool:chkPool.length,made:chkMade,px:n*CH*CH}},set chunksOn(v){chkOn=!!v},player:P,boxFree,get ptrHits(){return ptrHits},get map(){return M},teleport(x,y){P.x=x*TS;P.y=y*TS;cam.init=false},toScreen:(x,y)=>toScr(x,y),TILE:{OUT,INW,GRASS,SAND,PATH,PLANK,BRIDGE,STONE,CONC,CLIFF,SNOW,FIELD,MUD},WALK}};
 })();

@@ -17,6 +17,7 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 - **Feeding frenzies**: every few minutes birds start diving over one spot (or a mayfly hatch starts on the river). Bites come twice as fast there for about 2 minutes.
 - **Pets** that follow you around and help: a dog that digs worms, a cat, a river otter and a brown pelican.
 - **Animated aquarium tank**: watch your aquarium fish swim and tap them for fun facts.
+- **🌐 Online play with friends:** make a room, share the 5-letter code, and fish together on the same island. Room tournaments (trophy points, so beginners can beat pros), gifts (fish, bait, gear, cash), a room leaderboard and preset chat buttons. There is no server: browsers connect directly (WebRTC), and public Nostr relays only introduce them. Some school or filtered networks block this.
 - **Daily challenges** with a day streak, and a **Trophy Room** of your personal bests compared to the real world records.
 - **Save codes** (🎯 Goals → ⚙️ Game): copy your whole game to another device, or download a backup.
 - Nature sounds and music that change with the island, time of day and weather. The music is played on modelled instruments (guitar, kalimba, flute, marimba, strings) with human-style timing, and it takes breaks so you can hear the birds and the water.

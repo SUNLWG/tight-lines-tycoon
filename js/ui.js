@@ -455,6 +455,7 @@ UI_PANELS.help={wide:false,
  <li>🐦 <b>Feeding frenzy:</b> when birds start diving over a spot (look for the orange tag), hurry there — bites come twice as fast for about 2 minutes!</li>
  <li>🐾 <b>Pets:</b> adopt a dog or cat, or befriend a wild river otter or brown pelican, at the 🛒 Tackle Shop. Your buddy follows you everywhere and helps out. Tap it (or press <b>P</b>) for a trick!</li>
  <li>📅 <b>Daily challenges:</b> 3 new ones every day (tap 📅 at the top). Finish all 3 for a bonus and keep your 🔥 streak going!</li>
+ <li>🌐 <b>Play online:</b> tap 🌐, make a room and tell your friends the 5-letter code. Friends on your island walk around with you. Start a 5-minute room tournament, send gifts, and use the friendly chat buttons (there’s no typing chat).</li>
  <li>🏆 <b>Trophy Room:</b> in your 🏢 Office — a wall with your biggest fish of each kind, and how close you are to the world record.</li>
  <li>⛵ <b>Boat Dock:</b> unlock new islands with money and ⭐ reputation and sail to them.</li>
  <li>🏢 <b>Office:</b> open a bait shop, hire charter boats and upgrade your market stall for income.</li>
