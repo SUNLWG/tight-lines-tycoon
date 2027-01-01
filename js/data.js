@@ -130,6 +130,7 @@ const RW=[0,100,45,18,6,1.5,.2];
 const TIPS=[
  'Pros set their <b>drag</b> to about <b>¼ to ⅓</b> of their line’s strength. Too tight = snap. Too loose = the fish takes all your line.',
  '<b>Cloudy and rainy</b> days make fish less spooky. Great time to fish!',
+ 'On the ⚓ Pier and 🌴 Flats, fish bite best when the <b>tide is moving</b> (rising or falling). Slack water at high or low tide is slower.',
  'Walleye, catfish, snook, swordfish and big brown trout feed at <b>night</b>.',
  '<b>Fluorocarbon</b> line is nearly invisible underwater — line-shy trout and bonefish bite more.',
  'Toothy fish (pike, muskie, barracuda, mackerel, wahoo, mako) bite through line. Use a <b>wire leader</b>!',

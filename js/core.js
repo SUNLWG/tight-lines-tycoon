@@ -11,9 +11,10 @@ function srand(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ================= save state ================= */
-const GAME_VERSION='3.2'; /* bump with every update, and add a line to CHANGELOG */
+const GAME_VERSION='3.3'; /* bump with every update, and add a line to CHANGELOG */
 const LOG_MAX=25; /* catches kept in the 📓 logbook */
 const CHANGELOG=[
+ ['3.3',['🌊 Real tides on the ⚓ Coastal Pier and 🌴 Mangrove Flats: fish bite faster when the tide is rising or falling and slower at slack high or low tide. Check the tide next to the weather at the top']],
  ['3.2',['📓 Angler’s Logbook: your last 25 catches with the bait, spot, time and weather — plus your best bait and best time. Open it from the 📘 Fishdex']],
  ['3.1',['✨ This “What’s new” list — tap the version number at the top any time']],
  ['3.0',['🌐 Play online with friends: send an invite code, see each other fishing on the island','🗺️ Friends show up on the minimap — tap 🚤 Go there to join them','🏆 Room tournaments, 🎁 gifts and quick chat','🔢 The game version now shows next to the title']],
@@ -56,6 +57,16 @@ function addMoney(v){S.money+=v;if(v>0)S.earned+=v}
 /* ================= time & weather ================= */
 const WX={sun:{n:'Sunny',ic:'☀️',m:.9},cloud:{n:'Cloudy',ic:'☁️',m:1.2},rain:{n:'Rain',ic:'🌧️',m:1.35},wind:{n:'Windy',ic:'💨',m:1.1}};
 function hour(){return(S.time%1440)/60}
+/* 🌊 tides on the inshore saltwater islands: two highs and two lows a day (12 h 25 min apart), like most real coasts.
+   Moving water (rising or falling) pushes bait around and fish feed; slack water near high or low is slower. */
+const TIDE_LOCS={pier:1,flats:1},TIDE_MIN=745;
+function tide(loc){if(!TIDE_LOCS[loc||S.loc])return null;const p=(((S.time%TIDE_MIN)+TIDE_MIN)%TIDE_MIN)/TIDE_MIN; /* 0 = high tide, 0.5 = low tide */
+ const st=p<.05||p>=.95?'high':Math.abs(p-.5)<.05?'low':p<.5?'falling':'rising',good=st==='falling'||st==='rising';
+ const end={high:p<.05?.05:1.05,low:.55,falling:.5,rising:1}[st]; /* when this part of the tide ends */
+ return{st,good,m:good?1.25:.8,ic:{high:'🌊',low:'🌊',rising:'🌊↑',falling:'🌊↓'}[st],chip:{high:'🌊 High',low:'🌊 Low',rising:'🌊↑',falling:'🌊↓'}[st],
+  n:{high:'High tide (slack)',low:'Low tide (slack)',rising:'Rising tide',falling:'Falling tide'}[st],inMin:Math.max(1,Math.round((end-p)*TIDE_MIN))}}
+function tideTxt(t){t=t||tide();if(!t)return'';const h=Math.floor(t.inMin/60),m=t.inMin%60,tm=(h?h+' h ':'')+m+' min';
+ return t.ic+' '+t.n+(t.good?' — fish are biting! '+(t.st==='falling'?'Low':'High')+' tide in '+tm:' — slow bite. Tide starts moving in '+tm)}
 function period(h=hour()){if(h>=5&&h<8)return'dawn';if(h>=8&&h<17)return'day';if(h>=17&&h<20.5)return'dusk';return'night'}
 function timeMult(s){if(s.t==='any')return 1;const p=period();if(p===s.t)return 2.6;if(s.t==='night'&&p==='dusk'||s.t==='dusk'&&p==='night'||s.t==='dawn'&&p==='dusk'||s.t==='dusk'&&p==='dawn')return 1.4;if(s.t==='day'&&p==='night')return .4;if(s.t==='night'&&p==='day')return .45;return .8}
 function advance(min){const before=S.time;S.time+=min;if(Math.floor(S.time/1440)>Math.floor(before/1440)){S.day=Math.floor(S.time/1440)+1;S.daySp={}}S.wxNext-=min;if(S.wxNext<=0){S.wxNext=rnd(180,420);const r=Math.random();S.weather=r<.42?'sun':r<.7?'cloud':r<.85?'rain':'wind'}}

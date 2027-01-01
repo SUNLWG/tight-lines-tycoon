@@ -507,7 +507,7 @@ function updTop(){
  const lk=$('sLucky');lk.classList.toggle('hidden',!(S.lucky>0));if(S.lucky>0)uiTxt(lk,'🍀 '+uiMMSS(S.lucky));
  const tc=$('sTour');tc.classList.toggle('hidden',!S.tour);if(S.tour){const T=S.tour;const pl=uiTourPlace();uiTxt(tc,`🏆 ${uiMMSS((T.end-Date.now())/1000)} · ${pl?['🥇','🥈','🥉'][pl.place-1]||'#'+pl.place:''} ${T.bag.length}/${T.n}${T.loc!==S.loc?' · go to '+LOC[T.loc].icon:''}`);tc.classList.toggle('hurry',T.end-Date.now()<30000)}
  uiTxt($('sIncome'),'+'+uiRate(income())+'/s');uiTxt($('sClock'),clockTxt());
- const wx=WX[S.weather]||WX.sun;uiTxt($('sWeather'),wx.ic+' '+wx.n);
+ const wx=WX[S.weather]||WX.sun,td=tide();uiTxt($('sWeather'),wx.ic+' '+wx.n+(td?' · '+td.chip:''));{const ti=td?'Tide: '+td.n+(td.good?' — fish bite faster':' — slower bite'):'Weather';if($('sWeather').title!==ti)$('sWeather').title=ti}
  uiTxt($('btnSound'),S.sound?'🔊':'🔇');
  uiLive();
 }

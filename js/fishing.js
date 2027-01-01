@@ -49,6 +49,7 @@ function startWait(){
  F.st='wait';SFX.plop();splash(targetXY(F.castDist).x,targetXY(F.castDist).y,8);
  const{sum,sumAll}=biteWeights();const ratio=clamp(sum/Math.max(1e-6,sumAll),.08,1);
  let wait=rnd(2,6.5)/Math.sqrt(ratio)/WX[S.weather].m/(S.extras.finder?1.15:1);
+ {const td=tide();if(td)wait/=td.m;} /* 🌊 moving tide = faster bites, slack tide = slower */
  if(S.tour)wait*=.75;
  if(S.lucky>0)wait*=.7;
  if(typeof Pets!=='undefined')wait*=Pets.biteMult(); // PETS hook: pelican spots fish (bites 15% sooner)
@@ -953,10 +954,11 @@ function drawHUD(t){txtC.frame++;
   const name=F.spot?F.spot.ic+' '+F.spot.name:loc.icon+' '+loc.name,full=S.cooler&&S.cooler.length>=coolerCap();let lines;
   if(L.short){ // short landscape screens: two compact lines so the angler stays visible
    lines=[[clockTxt().split(' · ')[1]+'  ·  '+name+'  ·  '+WX[S.weather].ic+' '+FISH_PERIOD[period()],17,'#fff',true]];
-   const st=[];if(S.lucky>0)st.push('🍀 Lucky '+fishMMSS(S.lucky));if(full)st.push('🧊 Cooler full!');
+   const st=[];const td=tide();if(td)st.push(td.ic+' '+td.n);if(S.lucky>0)st.push('🍀 Lucky '+fishMMSS(S.lucky));if(full)st.push('🧊 Cooler full!');
    if(st.length)lines.push([st.join('  ·  '),14,full?'#ffb0b0':'#a8ff9a',true]);
   }else{
    lines=[[name,19*u,'#fff',true],[clockTxt().split(' · ')[1]+' · '+(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()],14*u,'#cfe6f5',false]];
+   {const td=tide();if(td){const tt=tideTxt(td);c.font=fishFont(14*u,false);lines.push([c.measureText(tt).width<=iMax?tt:td.ic+' '+td.n,14*u,td.good?'#9fe7ff':'#cfd8e0',false])}}
    const hot=fishHotList();if(hot.length){const ht='🔥 Hot spot for: '+hot.join(', ');c.font=fishFont(14*u,false);
     if(L.stack&&c.measureText(ht).width>iMax)for(const ln of fishWrap(ht,iMax).slice(0,2))lines.push([ln,14*u,'#ffe2a6',false]); // phones: wrap instead of cutting off the fish names
     else lines.push([ht,14*u,'#ffe2a6',false])}
