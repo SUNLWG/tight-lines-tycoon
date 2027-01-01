@@ -96,7 +96,10 @@ canvas.fishCv{display:block;flex:none}
 #hud .menu button.on{background:#2b7a4b}
 #btnFull .fsOut,#btnFull.on .fsIn{display:none}#btnFull.on .fsOut{display:inline}
 #btnMenu{display:none;flex:none}
-#hud .brand small{font-size:11px;font-weight:700;opacity:.75;margin-left:5px;vertical-align:middle}
+#hud .brand{cursor:pointer}
+#hud .brand small{font-size:11px;font-weight:800;margin-left:5px;vertical-align:middle;padding:1px 5px;border-radius:8px;background:#ffffff22;border:1px solid #ffffff55}
+#hud .brand:hover small{background:#ffffff44}
+.news h3{margin:12px 0 4px}.news ul{margin:0 0 4px;padding-left:20px}.news li{margin:2px 0}
 @media (max-width:1180px){#hud .brand span{display:none}#hud .brand small{margin-left:2px}}
 @media (max-width:820px){
  :root{--hud:50px}

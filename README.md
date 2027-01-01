@@ -3,7 +3,7 @@
 An island-hopping fishing tycoon game for real fishing fans. Play it in your browser:
 **https://sunlwg.github.io/tight-lines-tycoon/**
 
-**Version 3.0.** The version number is shown next to the title at the top of the game and in the ❓ help, and it goes up with every update.
+**Version 3.1.** The version number is shown next to the title at the top of the game and in the ❓ help, and it goes up with every update. Tap it to see what’s new.
 
 ## How it plays
 - **Walk around 7 islands** (Farm Pond, Mountain River, Big North Lake, Coastal Pier, Mangrove Flats, Blue Water Offshore, Deep Sea Canyon) with WASD / arrow keys, a touch joystick, or by tapping where you want to go.

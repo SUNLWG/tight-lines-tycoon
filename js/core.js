@@ -11,7 +11,17 @@ function srand(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ================= save state ================= */
-const GAME_VERSION='3.0'; /* bump with every update */
+const GAME_VERSION='3.1'; /* bump with every update, and add a line to CHANGELOG */
+const CHANGELOG=[
+ ['3.1',['✨ This “What’s new” list — tap the version number at the top any time']],
+ ['3.0',['🌐 Play online with friends: send an invite code, see each other fishing on the island','🗺️ Friends show up on the minimap — tap 🚤 Go there to join them','🏆 Room tournaments, 🎁 gifts and quick chat','🔢 The game version now shows next to the title']],
+ ['2.9',['🎵 More natural music: guitar, kalimba, flute and soft pads with little breaks between songs']],
+ ['2.8',['🧰 Tackle box: swap rods, reels and lines right from the fishing bar','🪝 LEADER! finish when a tired 40+ lb fish reaches the boat','🪶 Light-tackle bonus for landing a fish heavier than your line is rated for','📸 Catch photo shows your fish next to you, to scale','⚡ Big speed-up so the game lags less']],
+ ['2.7',['🏆 Tournaments with live standings','👋 Short intro for new players','💾 Save codes to move your game to another device']],
+ ['2.6',['📅 Daily challenges','🏅 Trophy Room']],
+ ['2.5',['🐶 Pets','🐟 Feeding frenzies','🐠 Animated aquarium tank']],
+ ['2.4',['📋 Island jobs from the locals','🎶 Ambient sounds and music']],
+ ['2.0',['🏝️ Walkable islands','🎣 Full-screen fishing','🧊 Cooler + 🐟 Fish Market','❓ Trivia Hut']]];
 const KEY='tightLinesTycoon.v1';
 function fresh(){return{money:60,rep:0,earned:0,gear:{rod:'r1',reel:'e1',line:'l1'},owned:{r1:1,e1:1,l1:1},extras:{},lures:{worm:20,spinner:1},lure:'worm',drag:30,leader:false,loc:'pond',unlocked:{pond:1},dex:{},aq:[],biz:{shop:0,boats:0,stall:0,aqSlots:0,aqLvl:0},ach:{},releases:0,catches:0,lost:0,time:360,day:1,weather:'sun',wxNext:600,daySp:{},records:{},last:Date.now(),sound:true,seenHelp:false,tour:null,tourWins:0,digT:0,cooler:[],coolerLvl:0,outfit:'flannel',outfits:{flannel:1},lucky:0,quizStreak:0,quizRight:0,quizSeen:[]}}
 let S=fresh();
