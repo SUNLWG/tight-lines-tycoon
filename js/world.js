@@ -1505,6 +1505,7 @@ function drawMinimap(c,t){
  for(const it of M.inter){c.fillStyle=it.kind==='spot'?'#3df2ff':it.kind==='dock'?'#ffffff':'#ffd23f';ell(c,x+it.x*f,y+it.y*f,sc*.9+1,sc*.9+1);c.fill()}
  for(const n of M.npcs){const mk=npcMark(n);if(!mk)continue;c.fillStyle=mk==='?'?'#4cd187':'#ffd23f';ell(c,x+n.x*f,y+n.y*f,sc+1.6,sc+1.6);c.fill();c.strokeStyle='#3a2300';c.lineWidth=1.2;c.stroke()}
  if(typeof Events!=='undefined')try{Events.drawMini(c,t,M,x,y,f,sc)}catch(e){} // feeding frenzy hook (events.js): minimap marker
+ if(typeof Net!=='undefined')try{Net.drawMini(c,t,x,y,f,sc)}catch(e){} // 🌐 online hook (net.js): friends on this island
  c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.strokeRect(x+cam.x*f,y+cam.y*f,vw/z*f,vh/z*f);
  const pulse=1+.3*Math.sin(t*6);c.fillStyle='#ff3b3b';ell(c,x+P.x*f,y+P.y*f,2.6*pulse+1,2.6*pulse+1);c.fill();c.strokeStyle='#fff';c.lineWidth=1.2;c.stroke();
  c.restore();

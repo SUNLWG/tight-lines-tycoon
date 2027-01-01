@@ -270,6 +270,12 @@ const Net=(()=>{
    list.push({y:o.y,fn:(c,tt)=>drawPerson(c,o.x,o.y,{dir:p.d,moving:!!p.m,ph:o.ph,shirt:of.shirt,pants:of.pants,hat:of.hat,hatType:'bucket',skin:['#f1c9a5','#d9a07a','#a8714f','#7a4f35','#f5d6b8'][seed%5],hair:['#6b4423','#1a1a1a','#c8a060','#3b2a1a'][seed%4],vest:'#c8b27a',rod:true,seed:seed+1},tt)});
   }
  }
+ function drawMini(c,t,x,y,f,sc){ // green dots for friends on this island
+  if(!others.size)return;
+  for(const o of others.values()){if(o.p.l!==S.loc)continue;c.fillStyle='#5dff8a';ell2(c,x+o.x*f,y+o.y*f,sc+1.4);c.fill();c.strokeStyle='#063';c.lineWidth=1.2;c.stroke()}
+ }
+ const ell2=(c,x,y,r)=>{c.beginPath();c.ellipse(x,y,r,r,0,0,Math.PI*2)};
+ function goTo(id){const o=others.get(id);if(!o)return;const l=o.p.l;if(!LOC[l]||!S.unlocked[l]||l===S.loc)return;closeModal();World.travelTo(l)}
  function drawTop(c,t,toScr,pill){
   if(!others.size)return;
   for(const o of others.values()){const p=o.p;if(p.l!==S.loc)continue;const[sx,sy]=toScr(o.x,o.y-48*1.35);
@@ -324,7 +330,7 @@ const Net=(()=>{
   }
   const T=tourSt,liveT=T&&T.end>now();
   const people=[{me:1,p:clean(myPres())}].concat([...others.entries()].map(([id,o])=>({id,p:o.p})));
-  const list=people.map(({me:isMe,id,p})=>`<div class="card ${isMe?'eq':''}"><h4>${p.st?'🐟':p.f?'🎣':'🚶'} ${esc(nick(p.a,p.b))}${isMe?' (you)':''}</h4><div class="d">${where(p)}${p.st?' · <b>fighting a fish!</b>':p.f?' · fishing':''}<br>🐟 ${p.c} caught · 📘 ${p.dx} species${p.bi?` · biggest: ${lbOz(p.bw)} ${esc(SP[p.bi].n)}`:''}</div>${isMe?'':`<div class="row"><span></span><button data-gift="${esc(id)}">🎁 Send a gift</button></div>`}</div>`).join('');
+  const list=people.map(({me:isMe,id,p})=>`<div class="card ${isMe?'eq':''}"><h4>${p.st?'🐟':p.f?'🎣':'🚶'} ${esc(nick(p.a,p.b))}${isMe?' (you)':''}</h4><div class="d">${where(p)}${p.st?' · <b>fighting a fish!</b>':p.f?' · fishing':''}<br>🐟 ${p.c} caught · 📘 ${p.dx} species${p.bi?` · biggest: ${lbOz(p.bw)} ${esc(SP[p.bi].n)}`:''}</div>${isMe?'':`<div class="row">${p.l===S.loc?'<span class="pill r2">📍 On your island</span>':LOC[p.l]&&S.unlocked[p.l]?`<button data-go="${esc(id)}">🚤 Go there</button>`:`<span class="pill">🔒 ${esc(LOC[p.l]?LOC[p.l].name:'')} not unlocked</span>`}<button data-gift="${esc(id)}">🎁 Send a gift</button></div>`}</div>`).join('');
   const lb=people.filter(x=>x.p.bi).sort((a,b)=>b.p.bw-a.p.bw).slice(0,8).map((x,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||'#'+(i+1)}</td><td>${esc(nick(x.p.a,x.p.b))}${x.me?' (you)':''}</td><td><b>${lbOz(x.p.bw)}</b></td><td>${esc(SP[x.p.bi].n)}</td></tr>`).join('');
   let tourH;
   if(liveT){const left=Math.ceil((T.end-now())/1000),rows=tourRows(T);
@@ -382,6 +388,7 @@ const Net=(()=>{
   el.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{SFX.click();const w=b.dataset.share,t=shareText(w);
    navigator.share(w==='link'?{title:'Fish with me in Tight Lines Tycoon!',url:t}:{title:'Tight Lines Tycoon',text:t}).catch(()=>{})});
   el.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const i=+b.dataset.say;if(live()&&others.size){send({k:'say',i});SFX.click();notify('You: '+SAY[i],'#e8fbff')}});
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{SFX.click();goTo(b.dataset.go)});
   el.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{giftTo=b.dataset.gift;view='gift';SFX.click();uiRefresh()});
   el.querySelectorAll('[data-give]').forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.give.split(':'),G=giftHtml.opts||giveOptions(),arr=G[k],g=arr&&arr[+i];if(g){sendGift(giftTo,g);view='main';uiRefresh()}});
  }
@@ -406,6 +413,6 @@ table.netT{width:100%;border-collapse:collapse;margin:4px 0 10px}table.netT td{p
    setTimeout(()=>{S.seenHelp=true;if(typeof closeModal==='function')closeModal();view='main';openPanel('online');notify('🎣 You got an invite! Tap Join.','#9fe7ff')},900)}
  }
  init();
- return{addDraw,drawTop,onCatch,inRoom,_dbg:{host,makeInvite,acceptAnswer,acceptInvite,leave,get role(){return role},get live(){return live()},others,conns,startTour,sendGift,giveOptions,
+ return{addDraw,drawTop,drawMini,onCatch,inRoom,goTo,_dbg:{host,makeInvite,acceptAnswer,acceptInvite,leave,get role(){return role},get live(){return live()},others,conns,startTour,sendGift,giveOptions,
   get myId(){return myId},get invite(){return invite&&invite.code},get answer(){return guestSetup&&guestSetup.code},get err(){return err},say:i=>send({k:'say',i}),tourRows:()=>tourSt&&tourRows(tourSt),get tour(){return tourSt}}};
 })();
