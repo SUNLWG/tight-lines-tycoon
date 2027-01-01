@@ -99,6 +99,8 @@ canvas.fishCv{display:block;flex:none}
 #hud .brand{cursor:pointer}
 #hud .brand small{font-size:11px;font-weight:800;margin-left:5px;vertical-align:middle;padding:1px 5px;border-radius:8px;background:#ffffff22;border:1px solid #ffffff55}
 #hud .brand:hover small{background:#ffffff44}
+.lgStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0}.lgStat{background:#ffffff14;border-radius:10px;padding:6px 9px}.lgStat small{display:block;opacity:.75;font-size:12px}.lgStat b{font-size:15px}
+.lgList{display:flex;flex-direction:column;gap:5px;margin:6px 0 10px}.lgRow{background:#00000026;border-radius:9px;padding:6px 9px;line-height:1.35}.lgRow>small{opacity:.85}
 .news h3{margin:12px 0 4px}.news ul{margin:0 0 4px;padding-left:20px}.news li{margin:2px 0}
 @media (max-width:1180px){#hud .brand span{display:none}#hud .brand small{margin-left:2px}}
 @media (max-width:820px){

@@ -11,8 +11,10 @@ function srand(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ================= save state ================= */
-const GAME_VERSION='3.1'; /* bump with every update, and add a line to CHANGELOG */
+const GAME_VERSION='3.2'; /* bump with every update, and add a line to CHANGELOG */
+const LOG_MAX=25; /* catches kept in the 📓 logbook */
 const CHANGELOG=[
+ ['3.2',['📓 Angler’s Logbook: your last 25 catches with the bait, spot, time and weather — plus your best bait and best time. Open it from the 📘 Fishdex']],
  ['3.1',['✨ This “What’s new” list — tap the version number at the top any time']],
  ['3.0',['🌐 Play online with friends: send an invite code, see each other fishing on the island','🗺️ Friends show up on the minimap — tap 🚤 Go there to join them','🏆 Room tournaments, 🎁 gifts and quick chat','🔢 The game version now shows next to the title']],
  ['2.9',['🎵 More natural music: guitar, kalimba, flute and soft pads with little breaks between songs']],

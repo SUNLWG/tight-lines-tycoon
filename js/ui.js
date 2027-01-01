@@ -324,10 +324,31 @@ function tourEnd(){const T=S.tour;if(!T)return;const def=TOURS.find(x=>x.id===T.
 /* ---------- 📘 Fishdex ---------- */
 UI_PANELS.dex={
  html(){const n=SPECIES.filter(s=>S.dex[s.id]).length;
-  return uiHead(`📘 Fishdex — ${n}/${SPECIES.length} species`,`Tap a fish to see its favorite baits, best time, best spot and world record.<div class="bar big"><i style="width:${n/SPECIES.length*100}%"></i></div>`)+
+  return uiHead(`📘 Fishdex — ${n}/${SPECIES.length} species`,`Tap a fish to see its favorite baits, best time, best spot and world record.<div class="bar big"><i style="width:${n/SPECIES.length*100}%"></i></div>`,'<div class="btns" style="margin-top:6px"><button id="dexLog">📓 Angler’s Logbook</button></div>')+
   LOCS.map(l=>{const sp=SPECIES.filter(s=>s.loc===l.id);return`<h3>${l.icon} ${esc(l.name)} <small>${sp.filter(s=>S.dex[s.id]).length}/${sp.length}</small></h3><div class="grid dex">${sp.map(s=>{const d=S.dex[s.id];
    return`<div class="card ${d?'':'unk'}" data-sp="${s.id}" tabindex="0">${uiFishCv(s.id,130,62,!d)}<b>${d?esc(s.n):'???'}</b><small class="r${s.r}">${RARITY[s.r]}</small><small>${d?'Caught '+d.n+' · best <span class="nw">'+lbOz(d.best)+'</span>':'Not caught yet'}</small></div>`}).join('')}</div>`}).join('')},
- wire(el){el.querySelectorAll('[data-sp]').forEach(c=>c.onclick=()=>dexInfo(SP[c.dataset.sp]))}
+ wire(el){el.querySelectorAll('[data-sp]').forEach(c=>c.onclick=()=>dexInfo(SP[c.dataset.sp]));const b=$('dexLog');if(b)b.onclick=()=>{SFX.click();openPanel('log')}}
+};
+/* ---------- 📓 Angler's Logbook (S.log, newest first — filled in by land() in fishing.js) ---------- */
+function logBand(tm){const h=(tm%1440)/60;return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
+const LOG_BAND={dawn:'🌅 Dawn',day:'☀️ Daytime',dusk:'🌇 Dusk',night:'🌙 Night'};
+const LOG_FATE={keep:'🧊 kept',aq:'🐠 to the aquarium',rel:'🐟 released',photo:'📸 photo + release'};
+function logTop(L,key){const n={};L.forEach(e=>{const k=key(e);if(k)n[k]=(n[k]||0)+1});let best=null;for(const k in n)if(!best||n[k]>n[best])best=k;return best?[best,n[best]]:null}
+function logTime(tm){const d=Math.floor(tm/1440)+1,h=Math.floor((tm%1440)/60),m=Math.floor(tm%60);return'Day '+d+' · '+((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')}
+UI_PANELS.log={wide:false,
+ html(){const L=(Array.isArray(S.log)?S.log:[]).filter(e=>e&&SP[e.s]);
+  const bait=logTop(L,e=>LURE[e.l]&&e.l),band=logTop(L,e=>logBand(e.tm)),wx=logTop(L,e=>WX[e.wx]&&e.wx),big=L.reduce((b,e)=>!b||e.w/SP[e.s].rec>b.w/SP[b.s].rec?e:b,null);
+  const stat=(k,v)=>'<div class="lgStat"><small>'+k+'</small><b>'+v+'</b></div>';
+  let h=uiHead('📓 Angler’s Logbook','Real anglers keep a log to learn what works. Your last '+LOG_MAX+' catches are written down here.');
+  if(!L.length)return h+'<p>No catches written down yet. Go catch a fish! 🎣</p><div class="btns"><button id="logBack">← Fishdex</button><button class="buy" id="mClose">Close</button></div>';
+  h+='<div class="lgStats">'+stat('Fish caught (all time)',(S.catches||0).toLocaleString('en-US'))+stat('Released (all time)',(S.releases||0).toLocaleString('en-US'))+
+   (bait?stat('Best bait lately',LURE[bait[0]].ic+' '+esc(LURE[bait[0]].name)+' <small>('+bait[1]+')</small>'):'')+(band?stat('Best time lately',LOG_BAND[band[0]]+' <small>('+band[1]+')</small>'):'')+
+   (wx?stat('Best weather lately',WX[wx[0]].ic+' '+WX[wx[0]].n+' <small>('+wx[1]+')</small>'):'')+(big?stat('Closest to a record',esc(SP[big.s].n)+' <small>'+Math.round(big.w/SP[big.s].rec*100)+'%</small>'):'')+'</div>';
+  h+='<div class="lgList">'+L.map(e=>{const s=SP[e.s],p=SPOT[e.sp],lu=LURE[e.l],tag=e.g==='wr'?'🏆 ':e.g==='new'?'🆕 ':e.g==='pb'?'📈 ':'';
+   return'<div class="lgRow"><div><b class="r'+s.r+'">'+tag+esc(s.n)+'</b> — <span class="nw">'+lbOz(e.w)+'</span> <small class="nw">('+lenIn(s,e.w)+' in)</small></div><small>'+
+    [lu?lu.ic+' '+esc(lu.name):'',p?p.ic+' '+esc(p.name):LOC[s.loc].icon+' '+esc(LOC[s.loc].name),logTime(e.tm),WX[e.wx]?WX[e.wx].ic+' '+WX[e.wx].n:'',LOG_FATE[e.f]||''].filter(Boolean).join(' · ')+'</small></div>'}).join('')+'</div>';
+  return h+'<div class="btns"><button id="logBack">← Fishdex</button><button class="buy" id="mClose">Close</button></div>'},
+ wire(){$('mClose').onclick=closeModal;$('logBack').onclick=()=>{SFX.click();openPanel('dex')}}
 };
 function dexInfo(s){const d=S.dex[s.id];const known=!!d;const fromDex=uiPanel==='dex';const y=fromDex?$('mbox').scrollTop:0;
  const tm={dawn:'Dawn 🌅',day:'Daytime ☀️',dusk:'Dusk 🌇',night:'Night 🌙',any:'Any time'}[s.t];

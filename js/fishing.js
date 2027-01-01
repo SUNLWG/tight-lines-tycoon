@@ -124,6 +124,8 @@ function land(){
  if(typeof Quests!=='undefined')try{Quests.onCatch(f.s,f.w)}catch(e){console.error(e)}
  let record=false;if(f.w>f.s.rec&&f.w>(S.records[f.s.id]||0)){record=true;S.records[f.s.id]=f.w}
  if(S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(f.s.id))tourAdd(f.s,f.w);
+ /* 📓 logbook: the last LOG_MAX catches; the catch pop-up fills in what you did with the fish */
+ {const L=Array.isArray(S.log)?S.log:(S.log=[]);F.logE={s:f.s.id,w:Math.round(f.w*1000)/1000,l:F.lure||S.lure,sp:F.spot?F.spot.id:'',tm:S.time,wx:S.weather,g:record?'wr':first?'new':pb?'pb':'',f:''};L.unshift(F.logE);if(L.length>LOG_MAX)L.length=LOG_MAX}
  // light-tackle bonus: a fish over twice your line's breaking strength, on a light line class (30 lb test or less), like the real line-class records
  let lt=null;{const test=(gear('line')||{}).test;if(test&&test<=30&&f.w>2*test&&!f.s.prot&&fishValue(f.s,f.w)>0){const x=Math.min(1,.25*(f.w/test-1));lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
  if(typeof Net!=='undefined')try{Net.onCatch(f.s,f.w,{first,pb,record})}catch(e){} // 🌐 online hook (net.js): room tournament points + catch shout-out
@@ -169,7 +171,8 @@ function showCatch(s,w,o){
  catchScale(x,s,w);
  if(o.record){addMoney(10000);S.rep+=100;}
  let decided=false;
- const finish=(kind,auto)=>{if(decided)return;decided=true;F.pendCatch=null;
+ const logE=F.logE;F.logE=null;
+ const finish=(kind,auto)=>{if(decided)return;decided=true;F.pendCatch=null;if(logE)logE.f=kind;
   if(kind==='keep'){S.cooler.push({id:s.id,w});msg('Into the cooler 🧊 ('+S.cooler.length+'/'+cap+')','#9fe7ff');SFX.plop();if(S.cooler.length>=cap)msg('Cooler full! Sell your catch at the 🐟 Fish Market','#ffd27d',3.5)}
   else if(kind==='aq'){S.aq.push({id:s.id,w});msg('Added to your aquarium 🐠','#9fe7ff')}
   else{S.rep+=rep;S.releases++;S.dex[s.id].rel++;if(typeof Pets!=='undefined')Pets.onRelease(); /* PETS hook: otter +1 rep */if(kind==='photo'){addMoney(val);SFX.buy();msg('📸 Snap! +'+fmt(val)+' sponsor bonus · +'+rep+' ⭐','#9fe7ff')}else msg('Released! +'+rep+' ⭐ 🌊','#9fe7ff');splash(targetXY(4).x,targetXY(4).y,10)}
