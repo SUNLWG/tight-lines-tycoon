@@ -462,6 +462,7 @@ UI_PANELS.help={wide:false,
  <li>🏆 <b>Tournaments:</b> 3 minutes to catch the heaviest bag. Beat the other anglers for big prizes!</li>
  <li>Check the 📘 Fishdex for each fish’s favorite bait, best time of day and best spot.</li></ul>
  <p class="sub">Top bar: 📘 Fishdex · 🎯 Goals · ⏩ wait one hour · 📅 daily challenges · 🔊 sound · 🎵 music · ⛶ full screen · ❓ this help. Your game saves automatically.</p>
+ <p class="sub">Tight Lines Tycoon <b>v${GAME_VERSION}</b> — the number goes up every time the game gets an update.</p>
  <div class="btns"><button class="buy big" id="mClose">Let’s fish! 🎣</button></div>`},
  wire(){$('mClose').onclick=closeModal},
  onClose(){S.seenHelp=true}
@@ -538,8 +539,10 @@ function uiBoot(){
  setInterval(checkAch,3000);setTimeout(checkAch,1500);
  updTop();
  // first run → help; returning player → "welcome back" offline earnings
+ {const g=$('gVer');if(g){g.textContent='v'+GAME_VERSION;g.title='Game version '+GAME_VERSION}}
+ const oldVer=S.ver;S.ver=GAME_VERSION;
  if(!S.seenHelp){openPanel('intro');S.last=Date.now()}
- else uiAwayPay();
+ else{uiAwayPay();if(oldVer!==GAME_VERSION)setTimeout(()=>notify('✨ Game updated to v'+GAME_VERSION+'!','#9fe7ff'),1800)}
 }
 /* pay business income for time away (closed tab or hidden tab), half speed, up to 4 hours */
 function uiAwayPay(){
