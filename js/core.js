@@ -11,9 +11,10 @@ function srand(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ================= save state ================= */
-const GAME_VERSION='3.4'; /* bump with every update, and add a line to CHANGELOG */
+const GAME_VERSION='3.5'; /* bump with every update, and add a line to CHANGELOG */
 const LOG_MAX=25; /* catches kept in the 📓 logbook */
 const CHANGELOG=[
+ ['3.5',['👤 Accounts! Log in with a username and password (no email needed) and your game saves online — play it on any computer or phone','🔑 A recovery code gets you back in if you forget your password']],
  ['3.4',['🖼️ “Which fish is this?” picture questions in the ❓ Trivia Hut — one for every species in the game']],
  ['3.3',['🌊 Real tides on the ⚓ Coastal Pier and 🌴 Mangrove Flats: fish bite faster when the tide is rising or falling and slower at slack high or low tide. Check the tide next to the weather at the top']],
  ['3.2',['📓 Angler’s Logbook: your last 25 catches with the bait, spot, time and weather — plus your best bait and best time. Open it from the 📘 Fishdex']],

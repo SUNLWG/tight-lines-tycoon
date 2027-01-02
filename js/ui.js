@@ -490,6 +490,7 @@ UI_PANELS.help={wide:false,
  <li>🏢 <b>Office:</b> open a bait shop, hire charter boats and upgrade your market stall for income.</li>
  <li>🏆 <b>Tournaments:</b> 3 minutes to catch the heaviest bag. Beat the other anglers for big prizes!</li>
  <li>Check the 📘 Fishdex for each fish’s favorite bait, best time of day and best spot.</li></ul>
+ <p class="sub">👤 <b>Account:</b> log in (a username and password — no email) and your game saves online, so you can play it on any computer or phone.</p>
  <p class="sub">Top bar: 📘 Fishdex · 🎯 Goals · ⏩ wait one hour · 📅 daily challenges · 🔊 sound · 🎵 music · ⛶ full screen · ❓ this help. Your game saves automatically.</p>
  <p class="sub">Tight Lines Tycoon <b>v${GAME_VERSION}</b> — the number goes up every time the game gets an update. <a href="#" id="helpNews">See what’s new ✨</a></p>
  <div class="btns"><button class="buy big" id="mClose">Let’s fish! 🎣</button></div>`},
