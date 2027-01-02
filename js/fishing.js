@@ -162,7 +162,7 @@ function showCatch(s,w,o){
  const cap=coolerCap(),inCooler=S.cooler.length,full=inCooler>=cap;const keepOk=!full&&!s.prot&&!s.cr;
  const keepWhy=s.prot?'Protected species — it must be released.':full?'Cooler full ('+inCooler+'/'+cap+') — sell at the 🐟 Fish Market or get a bigger cooler in the 🛒 Tackle Shop.':'';
  const pct=s.rec<9000?Math.round(w/s.rec*100):null;
- let tags='';if(o.record)tags+='<div class="pill r5" style="font-size:16px">🏆 NEW WORLD RECORD! +$10,000 and +100 ⭐</div> ';if(o.first)tags+='<span class="pill r3">🆕 New species!</span> ';if(o.pb&&!o.first)tags+='<span class="pill r2">📈 Personal best!</span> ';if(o.lt)tags+='<span class="pill r4" title="Heavier than your line is rated for — a light-tackle catch!">🎖️ Light tackle: '+lbOz(w)+' on '+o.lt.test+' lb line · +'+fmt(o.lt.bonus)+'</span> ';
+ let tags='';if(o.record)tags+='<div class="pill r5" style="font-size:16px">🏆 NEW WORLD RECORD! +$10,000 and +100 ⭐</div> ';if(o.first)tags+='<span class="pill r3">🆕 New species!</span> ';if(o.pb&&!o.first)tags+='<span class="pill r2">📈 Personal best!</span> ';if(typeof Account!=='undefined'&&Account.isDerby&&Account.isDerby(s.id))tags+='<span class="pill r4">🏁 World Derby fish!'+(Account.user()?'':' (log in to enter)')+'</span> ';if(o.lt)tags+='<span class="pill r4" title="Heavier than your line is rated for — a light-tackle catch!">🎖️ Light tackle: '+lbOz(w)+' on '+o.lt.test+' lb line · +'+fmt(o.lt.bonus)+'</span> ';
  const inTour=S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(s.id);
  openModal(`<div class="catchPop"><h2>You caught a ${esc(s.n)}!</h2>
  <div>${tags}<span class="pill ${'r'+s.r}">${RARITY[s.r]}</span> <span class="pill ${gc}">${g}</span>${inTour?' <span class="pill r4">🏆 Counts for tournament!</span>':''}</div>

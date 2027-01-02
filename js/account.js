@@ -60,7 +60,7 @@ const Account=(()=>{
  async function doLogin(u,pw){u=u.trim().toLowerCase();if(!USER.test(u)){err=MSG.bad_request;return refresh()}if(!pw){err='Type your password.';return refresh()}
   busy=true;err='';refresh();const r=await post('login',{user:u,key:await stretch(u,pw)});busy=false;
   if(r.error){err=MSG[r.error]||MSG.server;return refresh()}
-  A={u,t:r.token,rev:-1,h:''};keep();view='main';info='';setTimeout(sendBests,2500);
+  A={u,t:r.token,rev:-1,h:''};keep();view='main';info='';setTimeout(sendBests,2500);setTimeout(loadDerby,3500);
   const l=await post('load',{user:u,token:r.token});if(!A)return;
   if(l.error){refresh();return}
   lastAt=l.at||0;
@@ -92,7 +92,7 @@ const Account=(()=>{
  let board=null,boardAt=0,boardErr='',boardBusy=false;
  async function sendBests(){if(!A)return;const list=Object.keys(S.dex||{}).filter(id=>SP[id]&&S.dex[id].best>0).map(id=>[id,S.dex[id].best]);if(!list.length)return;
   const[a,b]=myName();const r=await post('catch',{user:A.u,token:A.t,a,b,list});if(r.ranks)boardAt=0}
- function onCatch(s,w,o){if(!A||!(o&&(o.first||o.pb)))return;const[a,b]=myName();
+ function onCatch(s,w,o){derbyCatch(s,w);if(!A||!(o&&(o.first||o.pb)))return;const[a,b]=myName();
   post('catch',{user:A.u,token:A.t,sp:s.id,w,a,b}).then(r=>{if(r&&r.rank>=1){boardAt=0;setTimeout(()=>notify('🌍 Your '+s.n+' is #'+r.rank+' on the World Records board!','#ffd86b'),1500)}})}
  async function loadBoard(){if(boardBusy)return;boardBusy=true;const r=await post('board',{});boardBusy=false;
   if(r.top){board=r.top;boardErr=''}else boardErr=MSG[r.error]||MSG.server;boardAt=Date.now();
@@ -100,6 +100,7 @@ const Account=(()=>{
  function boardHtml(){if(!boardAt||Date.now()-boardAt>60000)setTimeout(loadBoard,0);
   const[ma,mb]=myName();let h=uiHead('🌍 World Records','The biggest fish caught by Tight Lines players everywhere. Players show up by their fishing name ('+esc(nameOf(ma,mb))+' is yours — change it with 🎲 in 🌐 Play online).'+
    (A?' Your biggest fish go on the board by themselves.':' <b>👤 Log in to put your biggest fish on the board.</b>'));
+  h+=derbyHtml();
   if(!board)return h+'<p>'+(boardErr?'❌ '+esc(boardErr):'Loading the board…')+'</p><div class="btns"><button id="wrBack">← Fishdex</button><button class="buy" id="mClose">Close</button></div>';
   if(boardErr)h+='<p class="acErr">'+esc(boardErr)+'</p>';
   h+=LOCS.map(l=>'<h3>'+l.icon+' '+esc(l.name)+'</h3>'+SPECIES.filter(s=>s.loc===l.id).map(s=>{const L=board[s.id]||[],known=!!S.dex[s.id],mine=e=>A&&e[0]===ma&&e[1]===mb&&known&&Math.abs(e[2]-S.dex[s.id].best)<.04;
@@ -107,6 +108,31 @@ const Account=(()=>{
    return'<details class="wrRow"><summary><b class="r'+s.r+'">'+(known?esc(s.n):'???')+'</b> <span>'+(L.length?'🥇 '+esc(nameOf(L[0][0],L[0][1]))+' — <span class="nw">'+lbOz(L[0][2])+'</span>':'No one yet — be the first!')+'</span></summary>'+
     (L.length?'<ol>'+L.map(row).join('')+'</ol>':'')+'</details>'}).join('')).join('');
   return h+'<div class="btns"><button id="wrBack">← Fishdex</button><button class="buy" id="mClose">Close</button></div>'}
+/* ---------- 🏁 Weekly World Derby: two featured fish a week (server picks them), weekly top 10, prizes after the week ends ---------- */
+ const PRIZE=[2500,1500,1000];const prizeOf=r=>r>=1&&r<=3?PRIZE[r-1]:r>=4&&r<=10?300:0;
+ let derby=null,derbyAt=0,derbyBusy=false,skew=0;
+ const dnow=()=>Date.now()+skew,isDerby=id=>!!(derby&&derby.cur&&derby.cur.sp.includes(id)&&dnow()<derby.cur.ends);
+ const left=t=>{const s=Math.max(0,(t-dnow())/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' d '+h+' h':h?h+' h '+m+' min':m+' min'};
+ async function loadDerby(){if(derbyBusy)return;derbyBusy=true;const r=await post('derby',A?{user:A.u,token:A.t}:{});derbyBusy=false;derbyAt=Date.now();
+  if(!r.cur)return;derby=r;skew=(r.now||Date.now())-Date.now();
+  /* prizes for last week (paid once per account game; the save remembers) */
+  if(A&&r.last){S.derbyPaid=S.derbyPaid||{};for(const sp of r.last.sp){const k=r.last.week+':'+sp,rk=r.last.me[sp],p=prizeOf(rk);
+   if(p&&!S.derbyPaid[k]&&SP[sp]){S.derbyPaid[k]=1;addMoney(p);S.rep+=rk<=3?10:3;save();updTop();SFX.buy();setTimeout(()=>notify('🏁 Last week’s World Derby: your '+SP[sp].n+' placed #'+rk+'! +'+fmt(p)+' prize','#ffd86b'),2500)}}}
+  if(S.derbySeen!==r.cur.week&&S.seenHelp){S.derbySeen=r.cur.week;setTimeout(()=>notify('🏁 This week’s World Derby: '+r.cur.sp.map(id=>SP[id]?SP[id].n:id).join(' & ')+'! See 🌍 World Records in the 📘 Fishdex.','#ffd86b'),4000)}
+  if(typeof uiPanel!=='undefined'&&uiPanel==='worldrec'&&uiIsOpen())openPanel('worldrec',true)}
+ function derbyCatch(s,w){if(!A||!isDerby(s.id))return;const wk=derby.cur.week;S.derbyBest=S.derbyBest&&S.derbyBest.wk===wk?S.derbyBest:{wk,b:{}};
+  if(w<=(S.derbyBest.b[s.id]||0))return;S.derbyBest.b[s.id]=w;const[a,b]=myName();
+  post('derby_catch',{user:A.u,token:A.t,sp:s.id,w,a,b}).then(r=>{if(r&&r.rank>=1){derbyAt=0;if(derby.cur.me)derby.cur.me[s.id]=r.rank;setTimeout(()=>notify('🏁 World Derby: your '+s.n+' is #'+r.rank+' this week!','#ffd86b'),3000)}})}
+ function derbyHtml(){if(!derby){if(!derbyAt)setTimeout(loadDerby,0);return''}if(Date.now()-derbyAt>60000)setTimeout(loadDerby,0);
+  const c=derby.cur,L=derby.last,row=(e,i,me)=>'<li'+(me?' class="me"':'')+'><span>'+(i<3?['🥇','🥈','🥉'][i]:'#'+(i+1))+' '+esc(nameOf(e[0],e[1]))+'</span><b class="nw">'+lbOz(e[2])+'</b></li>';
+  const[ma,mb]=myName();
+  let h='<div class="derby"><h3>🏁 This week’s World Derby <small>ends in '+left(c.ends)+'</small></h3><div class="dbGrid">'+c.sp.map(id=>{const s=SP[id];if(!s)return'';const T=c.top[id]||[],me=c.me&&c.me[id];
+   return'<div class="dbFish">'+uiFishCv(id,120,52)+'<b class="r'+s.r+'">'+esc(s.n)+'</b><small>'+LOC[s.loc].icon+' '+esc(LOC[s.loc].name)+(S.unlocked[s.loc]?'':' 🔒')+'</small>'+
+    (T.length?'<ol>'+T.slice(0,5).map((e,i)=>row(e,i,A&&me===i+1&&e[0]===ma&&e[1]===mb)).join('')+'</ol>':'<p class="sub">No one yet — be the first!</p>')+
+    '<small class="dbMe">'+(A?(me?'⭐ You are #'+me:'Catch one to enter!'):'👤 Log in to enter')+'</small></div>'}).join('')+'</div>'+
+   '<p class="sub">The biggest one you catch this week counts. When the week ends, the top 10 win prize money: 🥇 $2,500 · 🥈 $1,500 · 🥉 $1,000 · #4–10 $300.</p>';
+  const lw=L&&L.sp.filter(id=>(L.top[id]||[]).length);if(lw&&lw.length)h+='<p class="sub">Last week’s winners: '+lw.map(id=>(SP[id]?esc(SP[id].n):id)+' — 🥇 '+esc(nameOf(L.top[id][0][0],L.top[id][0][1]))+' ('+lbOz(L.top[id][0][2])+')').join(' · ')+'</p>';
+  return h+'</div>'}
  if(typeof UI_PANELS!=='undefined')UI_PANELS.worldrec={wide:false,html:boardHtml,wire(){$('mClose').onclick=closeModal;$('wrBack').onclick=()=>{SFX.click();openPanel('dex')}}};
 
  /* ---------- panel ---------- */
@@ -168,11 +194,12 @@ const Account=(()=>{
   refresh();
   try{const m=sessionStorage.getItem('tltAcctMsg');if(m){sessionStorage.removeItem('tltAcctMsg');setTimeout(()=>notify(m,'#9fe7ff'),1200)}}catch(e){}
   if(A){view='main';setTimeout(()=>check(false),1500);setTimeout(sendBests,6000)}
+  setTimeout(loadDerby,3000);setInterval(()=>{if(!document.hidden&&Date.now()-derbyAt>15*60e3)loadDerby()},60e3);
   setInterval(()=>{if(A&&!document.hidden&&view!=='choose')push(false)},45000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&A&&view!=='choose'){save();push(false,true)}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else setTimeout(init,0);
  /* #1 of one species on the world board (board fetched at most once a minute) */
  async function worldTop(sp){if(!board||Date.now()-boardAt>60000)await loadBoard();const e=board&&board[sp]&&board[sp][0];return e?{name:nameOf(e[0],e[1]),w:e[2]}:null}
- return{open(){if(btn)btn.click()},user:()=>A&&A.u,onCatch,worldTop,_dbg:{push,check,sendBests,loadBoard,get board(){return board},get A(){return A},get view(){return view},get err(){return err},get code(){return code},stretch}};
+ return{open(){if(btn)btn.click()},user:()=>A&&A.u,onCatch,worldTop,isDerby,_dbg:{push,check,sendBests,loadBoard,loadDerby,get board(){return board},get derby(){return derby},get A(){return A},get view(){return view},get err(){return err},get code(){return code},stretch}};
 })();

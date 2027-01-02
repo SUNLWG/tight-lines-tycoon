@@ -109,6 +109,9 @@ canvas.fishCv{display:block;flex:none}
 .acct .acCode{background:#fff7d6;color:#3a2a00;border-radius:12px;padding:10px 12px;margin:10px 0;text-align:center}.acct .acCode small{display:block;font-weight:700}
 .acct .acCode b{display:block;font:800 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;margin-top:4px;word-break:break-all}
 .acct .acPick{display:grid;gap:8px;margin:10px 0}.acct .acPick button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px}.acct .acPick small{opacity:.85}
+.derby{background:linear-gradient(160deg,#4a2f0a,#2a1c07);border:1px solid #ffd86b55;border-radius:12px;padding:8px 10px;margin:8px 0 12px}.derby h3{margin:2px 0 6px}.derby h3 small{font-weight:400;opacity:.85;font-size:13px}
+.dbGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.dbFish{background:#00000030;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px}.dbFish canvas{align-self:center}
+.dbFish ol{list-style:none;margin:4px 0;padding:0}.dbFish li{display:flex;justify-content:space-between;gap:6px;font-size:13px}.dbFish li.me{color:#ffd86b;font-weight:700}.dbMe{color:#ffd86b}
 .wrRow{background:#00000026;border-radius:9px;margin:4px 0;padding:6px 9px}.wrRow summary{cursor:pointer;line-height:1.35}.wrRow summary>span{opacity:.9;font-size:14px}
 .wrRow ol{list-style:none;margin:6px 0 2px;padding:0}.wrRow li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px solid #ffffff14}.wrRow li.me{color:#ffd86b;font-weight:700}
 #btnAcct.on{box-shadow:inset 0 -3px 0 #5fe08a}

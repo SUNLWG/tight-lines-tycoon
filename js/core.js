@@ -11,9 +11,10 @@ function srand(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ================= save state ================= */
-const GAME_VERSION='3.7'; /* bump with every update, and add a line to CHANGELOG */
+const GAME_VERSION='3.8'; /* bump with every update, and add a line to CHANGELOG */
 const LOG_MAX=25; /* catches kept in the 📓 logbook */
 const CHANGELOG=[
+ ['3.8',['🏁 Weekly World Derby: two featured fish every week (one from the first three islands, one big-game fish). Log in with 👤 and your biggest one goes on the weekly top 10 — the top 10 win prize money when the week ends','Find it at the top of 🌍 World Records in the 📘 Fishdex']],
  ['3.7',['📸 Save a trophy photo of any catch (button on the catch picture)','🌍 Each fish’s 📘 Fishdex page shows the players’ biggest one from the World Records board']],
  ['3.6',['🌍 World Records board: the biggest fish caught by players everywhere, top 10 of every species. Log in with 👤 and your biggest fish go on it by themselves. Open it from the 📘 Fishdex']],
  ['3.5',['👤 Accounts! Log in with a username and password (no email needed) and your game saves online — play it on any computer or phone','🔑 A recovery code gets you back in if you forget your password']],

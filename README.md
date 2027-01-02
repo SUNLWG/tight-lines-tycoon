@@ -3,7 +3,7 @@
 An island-hopping fishing tycoon game for real fishing fans. Play it in your browser:
 **https://sunlwg.github.io/tight-lines-tycoon/**
 
-**Version 3.7.** The version number is shown next to the title at the top of the game and in the ❓ help, and it goes up with every update. Tap it to see what’s new.
+**Version 3.8.** The version number is shown next to the title at the top of the game and in the ❓ help, and it goes up with every update. Tap it to see what’s new.
 
 ## How it plays
 - **Walk around 7 islands** (Farm Pond, Mountain River, Big North Lake, Coastal Pier, Mangrove Flats, Blue Water Offshore, Deep Sea Canyon) with WASD / arrow keys, a touch joystick, or by tapping where you want to go.
@@ -16,6 +16,7 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 - **🌊 Tides** on the Coastal Pier and Mangrove Flats (two highs and two lows a day): bites come faster on a moving tide and slower at slack water.
 - **👤 Accounts**: log in with a username and password (no email) and the game saves online, so it follows you to any device. A recovery code resets a forgotten password. Server: a small Cloudflare Worker (source kept outside this repo).
 - **🌍 World Records board** (in the Fishdex): the top 10 biggest catches of every species by logged-in players, shown by fishing name only (never usernames). The server rejects weights the game can’t produce.
+- **🏁 Weekly World Derby**: two featured fish each week (a starter-island fish and a big-game fish), weekly top 10 for logged-in players, in-game prize money for the top 10 after the week ends (weeks start Monday 00:00 UTC).
 - **📓 Angler’s Logbook** (in the Fishdex): your last 25 catches with the bait, spot, time and weather, plus your best bait, time and weather lately.
 - **Tycoon**: bait shop, charter fleet, market stall and a public aquarium that earns money while you're away. Tournaments with culling, outfits, and goals like the Trout Slam, the Flats Grand Slam and a 1,000 lb Grander.
 - Catch-and-release earns reputation. Protected species must be released.
