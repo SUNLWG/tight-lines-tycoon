@@ -413,6 +413,6 @@ table.netT{width:100%;border-collapse:collapse;margin:4px 0 10px}table.netT td{p
    setTimeout(()=>{S.seenHelp=true;if(typeof closeModal==='function')closeModal();view='main';openPanel('online');notify('🎣 You got an invite! Tap Join.','#9fe7ff')},900)}
  }
  init();
- return{addDraw,drawTop,drawMini,onCatch,inRoom,goTo,_dbg:{host,makeInvite,acceptAnswer,acceptInvite,leave,get role(){return role},get live(){return live()},others,conns,startTour,sendGift,giveOptions,
+ return{myName:()=>{const n=me();return[n.a,n.b]},nameOf:(a,b)=>(ADJ[a]||'Mystery')+' '+(NOUN[b]||'Angler'),addDraw,drawTop,drawMini,onCatch,inRoom,goTo,_dbg:{host,makeInvite,acceptAnswer,acceptInvite,leave,get role(){return role},get live(){return live()},others,conns,startTour,sendGift,giveOptions,
   get myId(){return myId},get invite(){return invite&&invite.code},get answer(){return guestSetup&&guestSetup.code},get err(){return err},say:i=>send({k:'say',i}),tourRows:()=>tourSt&&tourRows(tourSt),get tour(){return tourSt}}};
 })();

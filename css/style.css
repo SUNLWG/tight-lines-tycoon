@@ -109,6 +109,8 @@ canvas.fishCv{display:block;flex:none}
 .acct .acCode{background:#fff7d6;color:#3a2a00;border-radius:12px;padding:10px 12px;margin:10px 0;text-align:center}.acct .acCode small{display:block;font-weight:700}
 .acct .acCode b{display:block;font:800 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;margin-top:4px;word-break:break-all}
 .acct .acPick{display:grid;gap:8px;margin:10px 0}.acct .acPick button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px}.acct .acPick small{opacity:.85}
+.wrRow{background:#00000026;border-radius:9px;margin:4px 0;padding:6px 9px}.wrRow summary{cursor:pointer;line-height:1.35}.wrRow summary>span{opacity:.9;font-size:14px}
+.wrRow ol{list-style:none;margin:6px 0 2px;padding:0}.wrRow li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px solid #ffffff14}.wrRow li.me{color:#ffd86b;font-weight:700}
 #btnAcct.on{box-shadow:inset 0 -3px 0 #5fe08a}
 .news h3{margin:12px 0 4px}.news ul{margin:0 0 4px;padding-left:20px}.news li{margin:2px 0}
 @media (max-width:1180px){#hud .brand span{display:none}#hud .brand small{margin-left:2px}}

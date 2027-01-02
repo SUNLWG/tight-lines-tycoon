@@ -60,7 +60,7 @@ const Account=(()=>{
  async function doLogin(u,pw){u=u.trim().toLowerCase();if(!USER.test(u)){err=MSG.bad_request;return refresh()}if(!pw){err='Type your password.';return refresh()}
   busy=true;err='';refresh();const r=await post('login',{user:u,key:await stretch(u,pw)});busy=false;
   if(r.error){err=MSG[r.error]||MSG.server;return refresh()}
-  A={u,t:r.token,rev:-1,h:''};keep();view='main';info='';
+  A={u,t:r.token,rev:-1,h:''};keep();view='main';info='';setTimeout(sendBests,2500);
   const l=await post('load',{user:u,token:r.token});if(!A)return;
   if(l.error){refresh();return}
   lastAt=l.at||0;
@@ -76,7 +76,7 @@ const Account=(()=>{
   if(pw.toLowerCase()===u){err='Your password can’t be the same as your username.';return refresh()}
   busy=true;err='';refresh();const r=await post('register',{user:u,key:await stretch(u,pw)});busy=false;
   if(r.error){err=MSG[r.error]||MSG.server;return refresh()}
-  A={u,t:r.token,rev:r.rev||0,h:''};keep();code=r.code;view='code';refresh();await push(true)}
+  A={u,t:r.token,rev:r.rev||0,h:''};keep();code=r.code;view='code';refresh();await push(true);sendBests()}
  async function doReset(u,c,pw){u=u.trim().toLowerCase();if(!USER.test(u)){err=MSG.bad_request;return refresh()}
   if(pw.length<6){err='Pick a new password with at least 6 characters.';return refresh()}
   busy=true;err='';refresh();const r=await post('reset',{user:u,code:c,key:await stretch(u,pw)});busy=false;
@@ -86,6 +86,28 @@ const Account=(()=>{
  async function doDelete(){if(!A)return;const t=prompt('This deletes your account and its cloud save forever (the game on this device stays). Type your username to confirm:');
   if(t===null)return;if(t.trim().toLowerCase()!==A.u){err='The username didn’t match, so nothing was deleted.';return refresh()}
   const r=await post('delete',{user:A.u,token:A.t});if(r.error){err=MSG[r.error]||MSG.server;return refresh()}A=null;keep();view='login';notify('🗑️ Account deleted.','#ffb3b3');refresh()}
+
+ /* ---------- 🌍 World Records board: the top 10 of each species, by fishing name (never usernames) ---------- */
+ const myName=()=>{try{return Net.myName()}catch(e){return[0,0]}},nameOf=(a,b)=>{try{return Net.nameOf(a,b)}catch(e){return'Angler'}};
+ let board=null,boardAt=0,boardErr='',boardBusy=false;
+ async function sendBests(){if(!A)return;const list=Object.keys(S.dex||{}).filter(id=>SP[id]&&S.dex[id].best>0).map(id=>[id,S.dex[id].best]);if(!list.length)return;
+  const[a,b]=myName();const r=await post('catch',{user:A.u,token:A.t,a,b,list});if(r.ranks)boardAt=0}
+ function onCatch(s,w,o){if(!A||!(o&&(o.first||o.pb)))return;const[a,b]=myName();
+  post('catch',{user:A.u,token:A.t,sp:s.id,w,a,b}).then(r=>{if(r&&r.rank>=1){boardAt=0;setTimeout(()=>notify('🌍 Your '+s.n+' is #'+r.rank+' on the World Records board!','#ffd86b'),1500)}})}
+ async function loadBoard(){if(boardBusy)return;boardBusy=true;const r=await post('board',{});boardBusy=false;
+  if(r.top){board=r.top;boardErr=''}else boardErr=MSG[r.error]||MSG.server;boardAt=Date.now();
+  if(typeof uiPanel!=='undefined'&&uiPanel==='worldrec'&&uiIsOpen())openPanel('worldrec',true)}
+ function boardHtml(){if(!boardAt||Date.now()-boardAt>60000)setTimeout(loadBoard,0);
+  const[ma,mb]=myName();let h=uiHead('🌍 World Records','The biggest fish caught by Tight Lines players everywhere. Players show up by their fishing name ('+esc(nameOf(ma,mb))+' is yours — change it with 🎲 in 🌐 Play online).'+
+   (A?' Your biggest fish go on the board by themselves.':' <b>👤 Log in to put your biggest fish on the board.</b>'));
+  if(!board)return h+'<p>'+(boardErr?'❌ '+esc(boardErr):'Loading the board…')+'</p><div class="btns"><button id="wrBack">← Fishdex</button><button class="buy" id="mClose">Close</button></div>';
+  if(boardErr)h+='<p class="acErr">'+esc(boardErr)+'</p>';
+  h+=LOCS.map(l=>'<h3>'+l.icon+' '+esc(l.name)+'</h3>'+SPECIES.filter(s=>s.loc===l.id).map(s=>{const L=board[s.id]||[],known=!!S.dex[s.id],mine=e=>A&&e[0]===ma&&e[1]===mb&&known&&Math.abs(e[2]-S.dex[s.id].best)<.04;
+   const row=(e,i)=>'<li'+(mine(e)?' class="me"':'')+'><span>'+(i<3?['🥇','🥈','🥉'][i]:'#'+(i+1))+' '+esc(nameOf(e[0],e[1]))+(mine(e)?' ⭐ you':'')+'</span><b class="nw">'+lbOz(e[2])+'</b></li>';
+   return'<details class="wrRow"><summary><b class="r'+s.r+'">'+(known?esc(s.n):'???')+'</b> <span>'+(L.length?'🥇 '+esc(nameOf(L[0][0],L[0][1]))+' — <span class="nw">'+lbOz(L[0][2])+'</span>':'No one yet — be the first!')+'</span></summary>'+
+    (L.length?'<ol>'+L.map(row).join('')+'</ol>':'')+'</details>'}).join('')).join('');
+  return h+'<div class="btns"><button id="wrBack">← Fishdex</button><button class="buy" id="mClose">Close</button></div>'}
+ if(typeof UI_PANELS!=='undefined')UI_PANELS.worldrec={wide:false,html:boardHtml,wire(){$('mClose').onclick=closeModal;$('wrBack').onclick=()=>{SFX.click();openPanel('dex')}}};
 
  /* ---------- panel ---------- */
  const field=(id,label,type,extra)=>'<label class="acF"><span>'+label+'</span><input id="'+id+'" type="'+type+'" '+(extra||'')+'></label>';
@@ -145,10 +167,10 @@ const Account=(()=>{
    btn.addEventListener('click',()=>{if(!A&&view!=='new'&&view!=='forgot')view='login';if(A&&view!=='choose'&&view!=='code')view='main';err='';show()})}
   refresh();
   try{const m=sessionStorage.getItem('tltAcctMsg');if(m){sessionStorage.removeItem('tltAcctMsg');setTimeout(()=>notify(m,'#9fe7ff'),1200)}}catch(e){}
-  if(A){view='main';setTimeout(()=>check(false),1500)}
+  if(A){view='main';setTimeout(()=>check(false),1500);setTimeout(sendBests,6000)}
   setInterval(()=>{if(A&&!document.hidden&&view!=='choose')push(false)},45000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&A&&view!=='choose'){save();push(false,true)}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else setTimeout(init,0);
- return{open(){if(btn)btn.click()},user:()=>A&&A.u,_dbg:{push,check,get A(){return A},get view(){return view},get err(){return err},get code(){return code},stretch}};
+ return{open(){if(btn)btn.click()},user:()=>A&&A.u,onCatch,_dbg:{push,check,sendBests,loadBoard,get board(){return board},get A(){return A},get view(){return view},get err(){return err},get code(){return code},stretch}};
 })();

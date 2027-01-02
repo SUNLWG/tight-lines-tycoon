@@ -129,7 +129,8 @@ function land(){
  {const L=Array.isArray(S.log)?S.log:(S.log=[]);F.logE={s:f.s.id,w:Math.round(f.w*1000)/1000,l:F.lure||S.lure,sp:F.spot?F.spot.id:'',tm:S.time,wx:S.weather,g:record?'wr':first?'new':pb?'pb':'',f:''};L.unshift(F.logE);if(L.length>LOG_MAX)L.length=LOG_MAX}
  // light-tackle bonus: a fish over twice your line's breaking strength, on a light line class (30 lb test or less), like the real line-class records
  let lt=null;{const test=(gear('line')||{}).test;if(test&&test<=30&&f.w>2*test&&!f.s.prot&&fishValue(f.s,f.w)>0){const x=Math.min(1,.25*(f.w/test-1));lt={test,x,bonus:Math.max(1,Math.round(fishValue(f.s,f.w)*x))};addMoney(lt.bonus);S.ltBest=S.ltBest||{};if(f.w/test>(S.ltBest[f.s.id]||0))S.ltBest[f.s.id]=Math.round(f.w/test*100)/100}}
- if(typeof Net!=='undefined')try{Net.onCatch(f.s,f.w,{first,pb,record})}catch(e){} // 🌐 online hook (net.js): room tournament points + catch shout-out
+ if(typeof Net!=='undefined')try{Net.onCatch(f.s,f.w,{first,pb,record})}catch(e){}
+ if(typeof Account!=='undefined')try{Account.onCatch(f.s,f.w,{first,pb})}catch(e){} // 🌍 world records board (account.js) // 🌐 online hook (net.js): room tournament points + catch shout-out
  checkAch();showCatch(f.s,f.w,{first,pb,record,lt});F.fight=null;setAct();
 }
 

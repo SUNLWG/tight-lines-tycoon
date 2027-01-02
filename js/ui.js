@@ -324,10 +324,10 @@ function tourEnd(){const T=S.tour;if(!T)return;const def=TOURS.find(x=>x.id===T.
 /* ---------- 📘 Fishdex ---------- */
 UI_PANELS.dex={
  html(){const n=SPECIES.filter(s=>S.dex[s.id]).length;
-  return uiHead(`📘 Fishdex — ${n}/${SPECIES.length} species`,`Tap a fish to see its favorite baits, best time, best spot and world record.<div class="bar big"><i style="width:${n/SPECIES.length*100}%"></i></div>`,'<div class="btns" style="margin-top:6px"><button id="dexLog">📓 Angler’s Logbook</button></div>')+
+  return uiHead(`📘 Fishdex — ${n}/${SPECIES.length} species`,`Tap a fish to see its favorite baits, best time, best spot and world record.<div class="bar big"><i style="width:${n/SPECIES.length*100}%"></i></div>`,'<div class="btns" style="margin-top:6px"><button id="dexLog">📓 Angler’s Logbook</button><button id="dexWorld">🌍 World Records</button></div>')+
   LOCS.map(l=>{const sp=SPECIES.filter(s=>s.loc===l.id);return`<h3>${l.icon} ${esc(l.name)} <small>${sp.filter(s=>S.dex[s.id]).length}/${sp.length}</small></h3><div class="grid dex">${sp.map(s=>{const d=S.dex[s.id];
    return`<div class="card ${d?'':'unk'}" data-sp="${s.id}" tabindex="0">${uiFishCv(s.id,130,62,!d)}<b>${d?esc(s.n):'???'}</b><small class="r${s.r}">${RARITY[s.r]}</small><small>${d?'Caught '+d.n+' · best <span class="nw">'+lbOz(d.best)+'</span>':'Not caught yet'}</small></div>`}).join('')}</div>`}).join('')},
- wire(el){el.querySelectorAll('[data-sp]').forEach(c=>c.onclick=()=>dexInfo(SP[c.dataset.sp]));const b=$('dexLog');if(b)b.onclick=()=>{SFX.click();openPanel('log')}}
+ wire(el){el.querySelectorAll('[data-sp]').forEach(c=>c.onclick=()=>dexInfo(SP[c.dataset.sp]));const b=$('dexLog');if(b)b.onclick=()=>{SFX.click();openPanel('log')};const wb=$('dexWorld');if(wb)wb.onclick=()=>{SFX.click();openPanel('worldrec')}}
 };
 /* ---------- 📓 Angler's Logbook (S.log, newest first — filled in by land() in fishing.js) ---------- */
 function logBand(tm){const h=(tm%1440)/60;return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
