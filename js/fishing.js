@@ -140,6 +140,19 @@ function land(){
 function grade(s,w){const r=(w-s.min)/(s.max-s.min);if(w>s.max)return['GIANT!','r5'];if(r<.12)return['Small','r1'];if(r<.35)return['Keeper','r2'];if(r<.6)return['Nice one!','r3'];if(r<.85)return['Trophy!','r4'];return['MONSTER!','r5']}
 function fishValue(s,w){return Math.round((s.ppl*w+s.base)*sellMult()*(w>s.max?2:1))}
 function relRep(s,w){const ratio=clamp((w-s.min)/(s.max-s.min),0,2);let r=Math.max(1,Math.round(s.r*s.r*(.6+ratio)*(s.bill?2.5:1)*(s.prot?2:1)));return r}
+/* 📸 trophy photo: the catch picture plus a caption, saved as a PNG (or shared, on phones that can) */
+function savePhoto(s,w,g,o){const src=$('catchCv');if(!src)return;const W=920,H=560,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#0b2c48';x.fillRect(0,0,W,H);x.drawImage(src,0,0,W,400);
+ const gr=x.createLinearGradient(0,400,0,H);gr.addColorStop(0,'#123b5e');gr.addColorStop(1,'#08213a');x.fillStyle=gr;x.fillRect(0,400,W,H-400);
+ x.fillStyle='#fff';x.textBaseline='top';x.font='bold 40px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';x.fillText(s.n,28,414);
+ x.font='bold 30px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';x.fillStyle='#ffd86b';x.fillText(lbOz(w)+'  ·  about '+lenIn(s,w)+' in  ·  '+g,28,464);
+ const tag=o&&o.record?'🏆 New world record!':o&&o.first?'🆕 First one ever!':o&&o.pb?'📈 Personal best!':'';
+ x.font='24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';x.fillStyle='#cfe6f5';const loc=LOC[S.loc],sp=F.spot;
+ x.fillText((tag?tag+'  ·  ':'')+(sp?sp.name+', ':'')+(loc?loc.name:'')+'  ·  '+clockTxt(),28,510);
+ x.textAlign='right';x.font='bold 22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';x.fillStyle='#ffffffb0';x.fillText('🎣 Tight Lines Tycoon',W-24,20);
+ const name='tight-lines-'+s.id+'-'+lbOz(w).replace(/[^0-9a-z]+/gi,'-').replace(/-+$/,'')+'.png';
+ c.toBlob(b=>{if(!b)return;try{const f=new File([b],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&typeof isTouch!=='undefined'&&isTouch){navigator.share({files:[f],title:s.n+' — '+lbOz(w)}).catch(()=>{});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);notify('📸 Photo saved!','#c9ffe0')},'image/png')}
 function lenIn(s,w){return Math.round(s.k*Math.cbrt(w)*10)/10}
 function showCatch(s,w,o){
  const[g,gc]=grade(s,w),val=fishValue(s,w),rep=relRep(s,w);
@@ -153,7 +166,7 @@ function showCatch(s,w,o){
  const inTour=S.tour&&S.tour.loc===S.loc&&S.tour.sp.includes(s.id);
  openModal(`<div class="catchPop"><h2>You caught a ${esc(s.n)}!</h2>
  <div>${tags}<span class="pill ${'r'+s.r}">${RARITY[s.r]}</span> <span class="pill ${gc}">${g}</span>${inTour?' <span class="pill r4">🏆 Counts for tournament!</span>':''}</div>
- <canvas id="catchCv" width="460" height="200"></canvas>
+ <div class="catchPic"><canvas id="catchCv" width="460" height="200"></canvas><button class="cSave" id="cSave" title="Save a trophy photo of this catch">📸 Save photo</button></div>
  <div class="catchInfo"><table><tr><td>Scientific name</td><td><i>${esc(s.sci)}</i></td></tr>
  <tr><td>Weight</td><td><b>${lbOz(w)}</b></td></tr><tr><td>Length</td><td>about ${lenIn(s,w)} in</td></tr>
  <tr><td>Market value</td><td><b class="catchVal">${fmt(val)}</b></td></tr>
@@ -166,6 +179,7 @@ function showCatch(s,w,o){
   <button class="cRel" id="cRel">🌊 Release<small>+${rep} ⭐ reputation</small></button>`}
   <button class="cAq" id="cAq" ${aqOk?'':'disabled'} title="${esc(aqWhy)}">🐠 Aquarium<small>${aqOk?'+$'+aqVal({id:s.id,w}).toFixed(1)+'/s income':'not available'}</small></button>
  </div>${keepWhy&&!s.prot&&!s.cr?'<div class="catchWhy">🧊 '+keepWhy+'</div>':''}${aqOk||s.prot?'':'<div class="catchWhy">🐠 '+esc(aqWhy)+'</div>'}</div>`);
+ {const sb=$('cSave');if(sb)sb.onclick=()=>{SFX.click();savePhoto(s,w,g,o)}}
  const c=$('catchCv'),x=c.getContext('2d'),ck=dprCap(2);c.width=Math.round(460*ck);c.height=Math.round(200*ck);x.setTransform(ck,0,0,ck,0,0); // sharp on phone screens (drawn once per catch)
  const len=s.look.shape==='bill'||s.look.shape==='sail'||s.look.shape==='sword'?300:330;
  const gr=x.createLinearGradient(0,0,0,200);gr.addColorStop(0,'#1b5b86');gr.addColorStop(1,'#0b2c48');x.fillStyle=gr;x.fillRect(0,0,460,200);

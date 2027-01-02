@@ -159,6 +159,7 @@ canvas.fishCv{display:block;flex:none}
 .mbox .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .mbox .btns button{flex:1;min-width:130px;padding:12px;min-height:48px}
 .mbox canvas#dexCv,.mbox canvas#catchCv{display:block;width:100%;height:auto;border-radius:12px;margin:8px 0}
+.catchPic{position:relative}.catchPic .cSave{position:absolute;right:8px;top:16px;padding:5px 10px;font-size:13px;min-height:0;border-radius:16px;background:#000a;color:#fff;border:1px solid #ffffff55}
 .pHead{position:sticky;top:-16px;z-index:3;margin:-16px -16px 12px;padding:14px 60px 10px 16px;background:linear-gradient(var(--panel) 85%,rgba(20,50,74,.96));border-bottom:1px solid rgba(255,255,255,.08);border-radius:18px 18px 0 0}
 .pHead h2{margin:0 0 4px}
 .pHead .sub{margin:0;font-size:14.5px}

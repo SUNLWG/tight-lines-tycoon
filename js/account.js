@@ -172,5 +172,7 @@ const Account=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&A&&view!=='choose'){save();push(false,true)}});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else setTimeout(init,0);
- return{open(){if(btn)btn.click()},user:()=>A&&A.u,onCatch,_dbg:{push,check,sendBests,loadBoard,get board(){return board},get A(){return A},get view(){return view},get err(){return err},get code(){return code},stretch}};
+ /* #1 of one species on the world board (board fetched at most once a minute) */
+ async function worldTop(sp){if(!board||Date.now()-boardAt>60000)await loadBoard();const e=board&&board[sp]&&board[sp][0];return e?{name:nameOf(e[0],e[1]),w:e[2]}:null}
+ return{open(){if(btn)btn.click()},user:()=>A&&A.u,onCatch,worldTop,_dbg:{push,check,sendBests,loadBoard,get board(){return board},get A(){return A},get view(){return view},get err(){return err},get code(){return code},stretch}};
 })();

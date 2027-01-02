@@ -358,11 +358,12 @@ function dexInfo(s){const d=S.dex[s.id];const known=!!d;const fromDex=uiPanel===
  <tr><td>Best time</td><td>${tm}</td></tr><tr><td>Favorite baits</td><td>${s.lures.map(id=>LURE[id].ic+' '+esc(LURE[id].name)).join(', ')}</td></tr>
  <tr><td>Special</td><td>${[s.teeth&&'🦷 Sharp teeth — use a wire leader',s.wary&&'👀 Line-shy — fluorocarbon helps',s.jump&&'🦘 Jumper — stop reeling on jumps',s.deep&&'⬇️ Lives deep — cast far',s.prot&&'🛡️ Protected — must release'].filter(Boolean).join('<br>')||'—'}</td></tr>
  <tr><td>Usual size</td><td>${lbOz(s.min)} – ${lbOz(s.max)}</td></tr><tr><td>World record</td><td>${esc(s.recT)}</td></tr>
- ${known?`<tr><td>Your catches</td><td>${d.n} caught · ${d.rel} released · best ${lbOz(d.best)}${S.records[s.id]?' · 🏆 WORLD RECORD!':''}</td></tr>`:''}</table>
+ ${known?'<tr id="dexWR" class="hidden"><td>🌍 Players’ best</td><td></td></tr>':''}${known?`<tr><td>Your catches</td><td>${d.n} caught · ${d.rel} released · best ${lbOz(d.best)}${S.records[s.id]?' · 🏆 WORLD RECORD!':''}</td></tr>`:''}</table>
  ${known?`<p class="fact">💡 ${esc(s.fact)}</p>`:''}<div class="btns">${fromDex?'<button id="mBack">← Back to Fishdex</button>':''}<button class="buy" id="mClose">Close</button></div>`);
  const c=$('dexCv').getContext('2d');const g=c.createLinearGradient(0,0,0,380);g.addColorStop(0,'#1b5b86');g.addColorStop(1,'#0b2c48');c.fillStyle=g;c.fillRect(0,0,920,380);
  c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<9;i++){c.beginPath();c.arc(60+i*100,40+(i*97)%300,3+(i%3)*2,0,7);c.fill()}
  if(typeof drawFish==='function')try{drawFish(c,s,450,s.look.shape==='sail'?220:190,uiLongShape(s)?560:540,1,1,!known)}catch(e){}
+ if(known&&typeof Account!=='undefined'&&Account.worldTop)Account.worldTop(s.id).then(e=>{const r=$('dexWR');if(!r||!e)return;r.lastElementChild.textContent='🥇 '+e.name+' — '+lbOz(e.w);r.classList.remove('hidden')}).catch(()=>{});
  $('mClose').onclick=closeModal;if($('mBack'))$('mBack').onclick=()=>{openPanel('dex');$('mbox').scrollTop=y};
 }
 
