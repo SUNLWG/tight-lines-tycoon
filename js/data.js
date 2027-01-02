@@ -73,7 +73,7 @@ const EXTRAS=[
 const GEAR={};[...RODS,...REELS,...LINES].forEach(g=>GEAR[g.id]=g);
 const EXTRA={};EXTRAS.forEach(e=>EXTRA[e.id]=e);
 
-/* ================= data: fish (40 real species) =================
+/* ================= data: fish (38 real species) =================
  min/max: usual game weight range in lb. rec: all-tackle world record in lb.
  r: rarity 1..6. t: best time (dawn/day/dusk/night/any). k: length factor. */
 const SPECIES=[

@@ -3,7 +3,7 @@
 An island-hopping fishing tycoon game for real fishing fans. Play it in your browser:
 **https://sunlwg.github.io/tight-lines-tycoon/**
 
-**Version 3.3.** The version number is shown next to the title at the top of the game and in the ❓ help, and it goes up with every update. Tap it to see what’s new.
+**Version 3.4.** The version number is shown next to the title at the top of the game and in the ❓ help, and it goes up with every update. Tap it to see what’s new.
 
 ## How it plays
 - **Walk around 7 islands** (Farm Pond, Mountain River, Big North Lake, Coastal Pier, Mangrove Flats, Blue Water Offshore, Deep Sea Canyon) with WASD / arrow keys, a touch joystick, or by tapping where you want to go.
@@ -11,8 +11,8 @@ An island-hopping fishing tycoon game for real fishing fans. Play it in your bro
 - **The fight works like real fishing**: set your drag, watch the tension, stop reeling when a fish jumps, don't give it slack, and don't get spooled. Bring a tired big-game fish to the boat and you'll hear **LEADER!**
 - **🧰 Tackle box** on the fishing bar: switch between the rods, reels and lines you own right at the spot. Land a fish over twice your line's rating on light line (30 lb or less) for a **🎖️ light-tackle bonus**, like real line-class records.
 - **Fill your cooler, then sell at the Fish Market.** Upgrade from a bait bucket to a freezer boat.
-- **Trivia Hut**: 200+ fishing questions. Right answers pay and make you 🍀 Lucky (rare fish bite more).
-- **40 real species** with real world records and facts in the Fishdex; real tackle (rods, reels with drag and line capacity, mono / fluoro / braid, wire leaders, 19 baits and lures).
+- **Trivia Hut**: 200+ fishing questions, plus a “Which fish is this?” picture question for every species. Right answers pay and make you 🍀 Lucky (rare fish bite more).
+- **38 real species** with real world records and facts in the Fishdex; real tackle (rods, reels with drag and line capacity, mono / fluoro / braid, wire leaders, 19 baits and lures).
 - **🌊 Tides** on the Coastal Pier and Mangrove Flats (two highs and two lows a day): bites come faster on a moving tide and slower at slack water.
 - **📓 Angler’s Logbook** (in the Fishdex): your last 25 catches with the bait, spot, time and weather, plus your best bait, time and weather lately.
 - **Tycoon**: bait shop, charter fleet, market stall and a public aquarium that earns money while you're away. Tournaments with culling, outfits, and goals like the Trout Slam, the Flats Grand Slam and a 1,000 lb Grander.

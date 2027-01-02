@@ -675,6 +675,11 @@ const Trivia=(()=>{
  ];
 
  const QUESTIONS=RAW.map(([id,topic,diff,q,choices,ex,sp])=>{const o={id,topic,diff,q,choices,answer:0,ex};if(sp)o.sp=sp;return o});
+ /* 🖼️ "Which fish is this?" — one picture question per species, drawn with the game's own fish art.
+   Rookie (common fish): the wrong answers live on other islands. Pro/Expert (rarer fish): the wrong answers are neighbours from the same water. */
+ SPECIES.forEach(s=>{const diff=s.r<=2?1:s.r===3?2:3,rnd=srand(hash(s.id)),pool=SPECIES.filter(o=>o.id!==s.id&&o.n!==s.n&&(diff===1?o.loc!==s.loc:o.loc===s.loc));
+  const others=(pool.length>=3?pool:SPECIES.filter(o=>o.id!==s.id&&o.n!==s.n)).map(o=>[rnd(),o.n]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);
+  QUESTIONS.push({id:'pic_'+s.id,topic:'bio',diff,q:'Which fish is this?',choices:[s.n,...others],answer:0,ex:s.n+' ('+s.sci+'). '+s.fact,pic:s.id})});
  const QBY={};QUESTIONS.forEach(x=>QBY[x.id]=x);
 
  /* best bait pack handed out for every 5-in-a-row streak, per island */
@@ -735,6 +740,8 @@ const Trivia=(()=>{
 .tv-meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted,#9fc0d6);margin-bottom:6px;flex-wrap:wrap}
 .tv-diff1{color:#7dffb0}.tv-diff2{color:#ffd86b}.tv-diff3{color:#ff8f8f}
 .tv-q{font-size:20px;font-weight:700;line-height:1.35}
+.tv-pic{display:block;width:100%;max-width:460px;height:auto;aspect-ratio:920/330;margin:10px auto 0;border-radius:12px}
+@media (max-height:500px){.tv-pic{max-width:280px;margin-top:6px}}
 .tv-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tv-opt{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;padding:10px 14px;font-size:16px;line-height:1.3;border-radius:14px;background:var(--panel2,#1b4161);border:2px solid rgba(255,255,255,.1);transition:transform .08s,background .2s,border-color .2s,opacity .2s}
 .tv-opt:hover:not(:disabled){border-color:var(--acc,#ffc94a);transform:translateY(-1px)}
@@ -838,6 +845,7 @@ const Trivia=(()=>{
  <div class="tv-card">
   <div class="tv-meta"><span>${t.ic} ${esc(t.n)}</span><span class="tv-diff${q.diff}">${'★'.repeat(q.diff)}${'☆'.repeat(3-q.diff)} ${LEVELS[q.diff].n} · ${seenN}/${pool.length} done</span></div>
   <div class="tv-q">${esc(q.q)}</div>
+  ${q.pic?'<canvas class="tv-pic" id="tvPic" width="920" height="330" role="img" aria-label="A fish to identify"></canvas>':''}
  </div>
  <div class="tv-opts">${opts}</div>
  ${fb}
@@ -845,6 +853,7 @@ const Trivia=(()=>{
  <div class="tv-foot">${answered?`<button class="tv-next" id="tvNext">Next question ▶</button>`:''}<button id="tvDone">${answered?'Done':'Leave hut'}</button></div>
  <div class="tv-hint">${answered?'Press Enter for the next question':'Keys 1–4 or A–D to answer'}</div>
 </div>`;
+  if(q.pic)drawPic(SP[q.pic]);
   $('tvClose').onclick=close;$('tvDone').onclick=close;
   if(answered)$('tvNext').onclick=next;
   $('mbox').querySelectorAll('.tv-opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
@@ -854,6 +863,19 @@ const Trivia=(()=>{
    $('tvNext').focus({preventScroll:true});
   }else $('mbox').scrollTop=0;
  }
+
+ function drawPic(s){const cv=$('tvPic');if(!cv||!s)return;const c=cv.getContext('2d'),W=920,H=330;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a78a8');g.addColorStop(1,'#0c3354');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<9;i++){c.beginPath();c.arc(60+i*100,30+(i*97)%270,3+(i%3)*2,0,7);c.fill()}
+  if(typeof drawFish!=='function')return;
+  /* draw big on a scratch canvas, find the fish's edges, then fit the whole fish (fins and tail too) into the picture */
+  const o=document.createElement('canvas');o.width=1600;o.height=900;const x=o.getContext('2d');
+  try{drawFish(x,s,800,450,600,1,1,false)}catch(e){return}
+  const d=x.getImageData(0,0,1600,900).data;let x0=1600,y0=900,x1=-1,y1=-1;
+  for(let y=0;y<900;y+=3)for(let xx=0;xx<1600;xx+=3)if(d[(y*1600+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return;x0=Math.max(0,x0-3);y0=Math.max(0,y0-3);x1=Math.min(1599,x1+3);y1=Math.min(899,y1+3);
+  const bw=x1-x0,bh=y1-y0,k=Math.min((W-60)/bw,(H-36)/bh),dw=bw*k,dh=bh*k;
+  c.drawImage(o,x0,y0,bw,bh,(W-dw)/2,(H-dh)/2,dw,dh)}
 
  /* ---------------- actions ---------------- */
  function answer(i){
