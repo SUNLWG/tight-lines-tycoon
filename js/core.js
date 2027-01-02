@@ -11,9 +11,10 @@ function srand(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ================= save state ================= */
-const GAME_VERSION='3.8'; /* bump with every update, and add a line to CHANGELOG */
+const GAME_VERSION='3.9'; /* bump with every update, and add a line to CHANGELOG */
 const LOG_MAX=25; /* catches kept in the 📓 logbook */
 const CHANGELOG=[
+ ['3.9',['🌙 The night-time moon now shows the real moon phase for today — new, crescent, half, gibbous or full — and the fishing screen names it','✨ A sunny night now says “Clear” instead of “Sunny”']],
  ['3.8',['🏁 Weekly World Derby: two featured fish every week (one from the first three islands, one big-game fish). Log in with 👤 and your biggest one goes on the weekly top 10 — the top 10 win prize money when the week ends','Find it at the top of 🌍 World Records in the 📘 Fishdex']],
  ['3.7',['📸 Save a trophy photo of any catch (button on the catch picture)','🌍 Each fish’s 📘 Fishdex page shows the players’ biggest one from the World Records board']],
  ['3.6',['🌍 World Records board: the biggest fish caught by players everywhere, top 10 of every species. Log in with 👤 and your biggest fish go on it by themselves. Open it from the 📘 Fishdex']],
@@ -62,6 +63,11 @@ function addMoney(v){S.money+=v;if(v>0)S.earned+=v}
 /* ================= time & weather ================= */
 const WX={sun:{n:'Sunny',ic:'☀️',m:.9},cloud:{n:'Cloudy',ic:'☁️',m:1.2},rain:{n:'Rain',ic:'🌧️',m:1.35},wind:{n:'Windy',ic:'💨',m:1.1}};
 function hour(){return(S.time%1440)/60}
+/* 🌙 the real moon phase for today's date (looks only — it doesn't change bites).
+   Synodic month 29.530589 days from the new moon of 6 Jan 2000 18:14 UTC; the four main phases are shown for about a day each side. */
+function moonPhase(t){const syn=29.530588853,age=((((t||Date.now())-Date.UTC(2000,0,6,18,14))/864e5)%syn+syn)%syn,f=age/syn,d=1/syn;
+ const i=f<d||f>1-d?0:f<.25-d?1:f<.25+d?2:f<.5-d?3:f<.5+d?4:f<.75-d?5:f<.75+d?6:7;
+ return{f,age,lit:(1-Math.cos(2*Math.PI*f))/2,ic:['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'][i],n:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'][i]}}
 /* 🌊 tides on the inshore saltwater islands: two highs and two lows a day (12 h 25 min apart), like most real coasts.
    Moving water (rising or falling) pushes bait around and fish feed; slack water near high or low is slower. */
 const TIDE_LOCS={pier:1,flats:1},TIDE_MIN=745;
@@ -72,6 +78,8 @@ function tide(loc){if(!TIDE_LOCS[loc||S.loc])return null;const p=(((S.time%TIDE_
   n:{high:'High tide (slack)',low:'Low tide (slack)',rising:'Rising tide',falling:'Falling tide'}[st],inMin:Math.max(1,Math.round((end-p)*TIDE_MIN))}}
 function tideTxt(t){t=t||tide();if(!t)return'';const h=Math.floor(t.inMin/60),m=t.inMin%60,tm=(h?h+' h ':'')+m+' min';
  return t.ic+' '+t.n+(t.good?' — fish are biting! '+(t.st==='falling'?'Low':'High')+' tide in '+tm:' — slow bite. Tide starts moving in '+tm)}
+/* weather as shown: a sunny night is a clear night */
+function wxNow(){const w=WX[S.weather]||WX.sun;return S.weather==='sun'&&period()==='night'?{n:'Clear',ic:'✨',m:w.m}:w}
 function period(h=hour()){if(h>=5&&h<8)return'dawn';if(h>=8&&h<17)return'day';if(h>=17&&h<20.5)return'dusk';return'night'}
 function timeMult(s){if(s.t==='any')return 1;const p=period();if(p===s.t)return 2.6;if(s.t==='night'&&p==='dusk'||s.t==='dusk'&&p==='night'||s.t==='dawn'&&p==='dusk'||s.t==='dusk'&&p==='dawn')return 1.4;if(s.t==='day'&&p==='night')return .4;if(s.t==='night'&&p==='day')return .45;return .8}
 function advance(min){const before=S.time;S.time+=min;if(Math.floor(S.time/1440)>Math.floor(before/1440)){S.day=Math.floor(S.time/1440)+1;S.daySp={}}S.wxNext-=min;if(S.wxNext<=0){S.wxNext=rnd(180,420);const r=Math.random();S.weather=r<.42?'sun':r<.7?'cloud':r<.85?'rain':'wind'}}

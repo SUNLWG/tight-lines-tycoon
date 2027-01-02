@@ -526,7 +526,7 @@ function fishWater(c,t,s2,sun,far,pf){
   c.drawImage(rf.cv,0,py,rf.cv.width,ph,rf.x0+pf+wob,HZ+sy,rf.w,ph/s)}
  c.globalAlpha=1;
  // sun / moon glitter path
- if(sun&&sun.y<HZ){const k=(S.weather==='rain'?.15:S.weather==='cloud'?.45:1)*(sun.moon?.5:1);const span=Math.min(230,fishBot()-HZ-8);
+ if(sun&&sun.y<HZ){const k=(S.weather==='rain'?.15:S.weather==='cloud'?.45:1)*(sun.moon?.5*(.25+.75*(sun.lit==null?1:sun.lit)):1);const span=Math.min(230,fishBot()-HZ-8);
   for(let i=0;i<34;i++){const q=i/34,y=HZ+2+Math.pow(q,1.5)*span,w=(4+q*28)*(sun.moon?.7:1),x=sun.x+Math.sin(t*1.3+i*1.7)*(2+q*16)+Math.sin(i*3.1)*q*16;
    const a=(.3+.7*Math.max(0,Math.sin(t*3.6+i*2.3)))*(1-q*.55)*k*.8;c.fillStyle=fishRGBA(sun.glit,a);c.fillRect(x-w/2,y,w,1.1+q*1.7)}}
 }
@@ -734,6 +734,11 @@ function fishLights(c,t,dk,pf){
   if(p){glow(p[0],p[1],26,'#5dff8a',.5*al);c.globalCompositeOperation='source-over';c.fillStyle='rgba(170,255,185,'+(.85*al)+')';c.fillRect(p[0]-3.5,p[1]-1,7,2)}}
  c.restore()}
 
+/* 🌙 moon in its real phase (f: 0 new → .5 full → 1 new; lit on the right while waxing, as seen from the northern half of the Earth) */
+function fishMoon(c,x,y,r,f){c.save();c.fillStyle='rgba(40,52,88,.6)';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ const wax=f<.5,k=Math.cos(2*Math.PI*f),H=Math.PI/2;c.beginPath();c.arc(x,y,r,-H,H,!wax);
+ if(wax===(k>0))c.ellipse(x,y,r*Math.abs(k),r,0,H,-H,true);else c.ellipse(x,y,r*Math.abs(k),r,0,H,3*H,false);
+ c.fillStyle='#eef2ff';c.fill();c.clip();fishE(c,x-4,y-3,3,3,'#d7dcef');fishE(c,x+5,y+4,2.2,2.2,'#d7dcef');c.restore()}
 /* ---- sky: sun / moon / stars / clouds ---- */
 function fishSky(c,t,h,s2,pc){
  let sun=null;
@@ -743,7 +748,7 @@ function fishSky(c,t,h,s2,pc){
  else{const p=((h+4)%24)/9,x=80+p*(W-160)+pc,y=HZ-Math.sin(clamp(p,0,1)*Math.PI)*150;
   const n=Math.round(46*W/960);for(let i=0;i<n;i++){const R=srand(i+1),sx=R()*W,sy=R()*HZ*.85;c.fillStyle='rgba(255,255,255,'+(.45+.45*Math.abs(Math.sin(t*1.5+i)))+')';c.fillRect(sx,sy,1.5,1.5)}
   const g=c.createRadialGradient(x,y,6,x,y,60);g.addColorStop(0,'rgba(220,230,255,.35)');g.addColorStop(1,'rgba(220,230,255,0)');c.fillStyle=g;c.fillRect(x-60,y-60,120,120);
-  fishE(c,x,y,14,14,'#eef2ff');fishE(c,x-4,y-3,3,3,'#d7dcef');fishE(c,x+5,y+4,2.2,2.2,'#d7dcef');sun={x,y,glit:'#dfe8ff',moon:true}}
+  const mp=moonPhase();fishMoon(c,x,y,14,mp.f);sun={x,y,glit:'#dfe8ff',moon:true,lit:mp.lit}}
  // clouds: a few small ones on sunny days, a full deck when it's cloudy, dark when it rains
  const wx=S.weather,n=wx==='sun'?3:Math.ceil((W+240)/170),tint=mix(wx==='rain'?'#7d8796':'#ffffff',s2,wx==='rain'?.2:.3),sh=mix(tint,'#3a4660',.28);
  const yTop=Math.max(24,HZ-260),yBot=HZ-70;
@@ -954,6 +959,7 @@ function txt(s,x,y,size=15,col='#fff',align='left',bold=true,maxW=0){
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cv2,ix-ax,iy-ay);ctx.setTransform(dpr,0,0,dpr,0,0);return w}
 function fishBox(x,y,w,h,fill,r=12){const c=ctx;c.fillStyle=fill;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}c.fill()}
 const FISH_PERIOD={dawn:'Dawn 🌅',day:'Daytime',dusk:'Dusk 🌇',night:'Night 🌙'};
+function fishPeriodTxt(){const p=period();if(p!=='night')return FISH_PERIOD[p];const m=moonPhase();return'Night · '+m.ic+' '+m.n}
 function fishMMSS(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function fishHotList(){if(!F.spot||!F.spot.mods)return[];return Object.entries(F.spot.mods).filter(([id,m])=>SP[id]&&m>1).sort((a,b)=>b[1]-a[1]).map(([id])=>SP[id].n)}
 function drawHUD(t){txtC.frame++;
@@ -968,11 +974,11 @@ function drawHUD(t){txtC.frame++;
  if(iMax>=140){
   const name=F.spot?F.spot.ic+' '+F.spot.name:loc.icon+' '+loc.name,full=S.cooler&&S.cooler.length>=coolerCap();let lines;
   if(L.short){ // short landscape screens: two compact lines so the angler stays visible
-   lines=[[clockTxt().split(' · ')[1]+'  ·  '+name+'  ·  '+WX[S.weather].ic+' '+FISH_PERIOD[period()],17,'#fff',true]];
+   lines=[[clockTxt().split(' · ')[1]+'  ·  '+name+'  ·  '+wxNow().ic+' '+fishPeriodTxt(),17,'#fff',true]];
    const st=[];const td=tide();if(td)st.push(td.ic+' '+td.n);if(S.lucky>0)st.push('🍀 Lucky '+fishMMSS(S.lucky));if(full)st.push('🧊 Cooler full!');
    if(st.length)lines.push([st.join('  ·  '),14,full?'#ffb0b0':'#a8ff9a',true]);
   }else{
-   lines=[[name,19*u,'#fff',true],[clockTxt().split(' · ')[1]+' · '+(F.spot?loc.icon+' '+loc.name+' · ':'')+WX[S.weather].ic+' '+WX[S.weather].n+' · '+FISH_PERIOD[period()],14*u,'#cfe6f5',false]];
+   lines=[[name,19*u,'#fff',true],[clockTxt().split(' · ')[1]+' · '+(F.spot?loc.icon+' '+loc.name+' · ':'')+wxNow().ic+' '+wxNow().n+' · '+fishPeriodTxt(),14*u,'#cfe6f5',false]];
    {const td=tide();if(td){const tt=tideTxt(td);c.font=fishFont(14*u,false);lines.push([c.measureText(tt).width<=iMax?tt:td.ic+' '+td.n,14*u,td.good?'#9fe7ff':'#cfd8e0',false])}}
    const hot=fishHotList();if(hot.length){const ht='🔥 Hot spot for: '+hot.join(', ');c.font=fishFont(14*u,false);
     if(L.stack&&c.measureText(ht).width>iMax)for(const ln of fishWrap(ht,iMax).slice(0,2))lines.push([ln,14*u,'#ffe2a6',false]); // phones: wrap instead of cutting off the fish names
